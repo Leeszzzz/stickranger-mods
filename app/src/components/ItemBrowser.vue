@@ -5,9 +5,9 @@
  * Two-level navigation, because a flat list of 1700 items is unusable:
  *   1. 大类别 (category) — weapons, stones, jewels, cards...
  *   2. 子分类 (subcategory) — depends on the category:
- *       武器   → weapon form (拳套/剑/弓/…)
- *       其他   → the accessory family (each kind is one family)
- *       其余   → item level (Lv1..Lv8)
+ *       武器     → weapon form (拳套/剑/弓/…)
+ *       模组物品 → the accessory family (each kind is one family)
+ *       其余     → item level (Lv1..Lv8)
  * Both levels are generated from the live item table, so they match whatever
  * the current mod actually defines rather than a baked-in table.
  *
@@ -201,7 +201,7 @@ function subLabel(key) {
       </div>
 
       <!-- grid -->
-      <div class="grid">
+      <div class="ib-grid">
         <button
           v-for="it in shown" :key="it.id"
           class="cell" :class="{ picked: selected.has(it.id) }"
@@ -227,121 +227,126 @@ function subLabel(key) {
 </template>
 
 <style scoped>
+/* Palette comes from the shell: mustard strips for navigation, cream paper for
+   the item field, 1px ochre rules between bands, no rounding anywhere. */
 .browser { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-.browser-empty { padding: 24px 14px; text-align: center; color: var(--ink-faint); font-size: 12.5px; }
+.browser-empty { padding: 24px 11px; text-align: center; color: var(--ink-faint); font-size: 11.5px; }
 
 /* ---- category rail: a tidy 2-row grid, not a pile of wrapped chips ---- */
 .cats {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 2px;
-  padding: 7px 9px;
-  background: #16191e;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  padding: 4px;
+  background: var(--yellow);
+  border-bottom: 1px solid var(--red-2);
 }
 .cat {
   display: flex; align-items: center; justify-content: center; gap: 3px;
-  padding: 5px 2px; font: inherit; font-size: 11px; white-space: nowrap;
-  color: var(--ink-dim); background: transparent;
-  border: 0; border-radius: 4px; cursor: pointer;
+  padding: 3px 1px; font: inherit; font-size: 11px; white-space: nowrap;
+  color: var(--red-2); background: transparent;
+  border: 1px solid transparent; border-radius: 0; cursor: pointer;
 }
-.cat:hover { color: var(--ink); background: #1e232a; }
-.cat.on { color: #fff; background: var(--accent-dim); }
-.cat-n { font-size: 9.5px; opacity: .6; }
+.cat:hover { background: #f8d05c; }
+.cat.on { color: #fff; background: var(--red-2); border-color: var(--red-2); }
+.cat-n { font-size: 9.5px; opacity: .65; }
 
 /* ---- sub-category strip ---- */
 .subs {
   flex: none;
   display: flex; flex-wrap: wrap; gap: 3px;
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--line-soft);
+  padding: 6px 8px;
+  background: #f6e3bb;
+  border-bottom: 1px solid var(--line);
 }
 .sub {
-  padding: 2px 7px; font: inherit; font-size: 11px;
-  color: var(--ink-faint); background: transparent;
-  border: 1px solid transparent; border-radius: 3px; cursor: pointer;
+  padding: 1px 6px; font: inherit; font-size: 11px;
+  color: var(--ink-dim); background: transparent;
+  border: 1px solid transparent; border-radius: 0; cursor: pointer;
 }
-.sub:hover { color: var(--ink-dim); background: #1e232a; }
-.sub.on { color: var(--ink); background: #262c35; border-color: var(--line); }
-.sub-n { margin-left: 3px; font-size: 9px; opacity: .5; }
+.sub:hover { background: #fbeacb; border-color: var(--line); }
+.sub.on { color: var(--red-2); background: #fbeacb; border-color: var(--red-2); font-weight: bold; }
+.sub-n { margin-left: 3px; font-size: 9px; opacity: .6; }
 
 /* Accessory families can number 40+, so they collapse into a select. */
 .sub-select {
   flex: 1; min-width: 0;
-  padding: 3px 6px; font: inherit; font-size: 11px;
-  color: var(--ink); color-scheme: dark;
-  background: #14171b;
-  border: 1px solid var(--line); border-radius: 4px; outline: none;
+  height: 22px; padding: 0 4px; font: inherit; font-size: 11px;
+  color: var(--ink); background: #fffaf0;
+  border: 1px solid var(--line); border-radius: 0; outline: none;
 }
-.sub-select:focus { border-color: var(--accent-dim); }
+.sub-select:focus { border-color: var(--red-2); }
 
 /* ---- search + batch ---- */
-.tools { flex: none; display: flex; gap: 6px; align-items: center; padding: 8px 10px 0; }
+.tools { flex: none; display: flex; gap: 6px; align-items: center; padding: 7px 8px 0; }
 .search {
-  flex: 1; min-width: 0; padding: 5px 8px; font: inherit; font-size: 12px;
-  color: var(--ink); background: #14171b;
-  border: 1px solid var(--line); border-radius: 4px; outline: none;
+  flex: 1; min-width: 0; height: 22px; padding: 0 6px; font: inherit; font-size: 12px;
+  color: var(--ink); background: #fffaf0;
+  border: 1px solid var(--line); border-radius: 0; outline: none;
 }
-.search:focus { border-color: var(--accent-dim); }
+.search:focus { border-color: var(--red-2); background: #fff; }
 .total { flex: none; font-size: 11px; color: var(--ink-faint); font-family: Consolas, monospace; }
 
 .mode-row {
   flex: none; display: flex; gap: 5px; align-items: center;
-  padding: 6px 10px; flex-wrap: nowrap; overflow: hidden;
+  padding: 5px 8px; flex-wrap: nowrap; overflow: hidden;
 }
-.mode { display: flex; align-items: center; gap: 4px; flex: none; font-size: 11px; color: var(--ink-faint); cursor: pointer; white-space: nowrap; }
+.mode { display: flex; align-items: center; gap: 4px; flex: none; font-size: 11px; color: var(--ink-dim); cursor: pointer; white-space: nowrap; }
 .mode input { margin: 0; }
 .mini {
-  padding: 3px 8px; font: inherit; font-size: 11px; white-space: nowrap;
-  color: var(--ink-dim); background: #262c35;
-  border: 1px solid var(--line); border-radius: 4px; cursor: pointer;
+  padding: 2px 7px; font: inherit; font-size: 11px; font-weight: bold; white-space: nowrap;
+  color: var(--red-2); background: #f8e6bd;
+  border: 1px solid var(--line); border-radius: 0; cursor: pointer;
 }
-.mini:hover:not(:disabled) { background: #2e353f; color: var(--ink); }
+.mini:hover:not(:disabled) { background: var(--red-2); color: #fff; border-color: var(--red-2); }
 .mini:disabled { opacity: .4; cursor: not-allowed; }
-.mini.primary { color: #fff; background: var(--accent-dim); border-color: var(--accent-dim); }
-.mini.danger { color: #e8a0a0; border-color: #4a2e2e; }
-.mini.danger:hover:not(:disabled) { background: #3a2222; color: #fbb; }
+.mini.primary { color: #fff; background: var(--red-2); border-color: var(--red-2); }
+.mini.primary:hover:not(:disabled) { background: #f2bd6b; color: var(--ink); border-color: var(--red-2); }
+.mini.danger { color: var(--bad); border-color: #c19a6a; }
+.mini.danger:hover:not(:disabled) { background: var(--bad); color: #fff; border-color: var(--bad); }
 .spacer { flex: 1; }
 .bag-meter { font-size: 10.5px; color: var(--ink-faint); font-family: Consolas, monospace; }
 
-/* Confirm bar: sits directly above the grid, dimmed until something is chosen. */
+/* Confirm bar: sits directly above the grid, a plain strip until something is
+   chosen, then the red rule underlines it to show it is armed. */
 .confirm-bar {
   flex: none;
   display: flex; align-items: center; gap: 7px;
-  padding: 6px 10px;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  background: #14171b;
+  padding: 5px 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #f8e6bd;
 }
-.confirm-bar.active { background: #182232; border-bottom-color: var(--accent-dim); }
+.confirm-bar.active { background: #fbeacb; border-bottom-color: var(--red-2); }
 .cf-text {
   flex: 1; min-width: 0;
   font-size: 11.5px; color: var(--ink-faint);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.confirm-bar.active .cf-text { color: var(--ink-dim); }
-.cf-lv { margin-left: 4px; font-family: Consolas, monospace; font-size: 10px; color: var(--ink-faint); }
+.confirm-bar.active .cf-text { color: var(--ink); font-weight: bold; }
+.cf-lv { margin-left: 4px; font-family: Consolas, monospace; font-size: 10px; color: var(--ink-faint); font-weight: normal; }
 
 /* ---- grid ---- */
-.grid {
+.ib-grid {
   flex: 1; min-height: 0; overflow-y: auto;
   display: grid; grid-template-columns: 1fr 1fr;
-  gap: 4px; padding: 4px 10px 10px;
+  gap: 3px; padding: 4px 8px 8px;
   align-content: start; grid-auto-rows: min-content;
+  background: #f3e3c0;
 }
 .cell {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 5px 4px; font: inherit; min-width: 0;
-  background: #16191e; border: 1px solid transparent; border-radius: 4px;
+  padding: 4px 3px; font: inherit; min-width: 0;
+  background: #fbeacb; border: 1px solid var(--line-soft); border-radius: 0;
   cursor: pointer;
 }
-.cell:hover { background: #1e232a; border-color: var(--line); }
-.cell.picked { border-color: var(--accent); background: #1b2432; }
+.cell:hover { background: #fdf2dd; border-color: var(--line); }
+.cell.picked { border-color: var(--red-2); background: #fbe2c2; box-shadow: inset 0 0 0 1px var(--red-2); }
 .tick {
-  position: absolute; top: 3px; right: 4px;
-  font-size: 10px; color: var(--accent); font-weight: 700;
+  position: absolute; top: 2px; right: 3px;
+  font-size: 10px; color: var(--red-2); font-weight: bold;
 }
 .nm {
   font-size: 10px; color: var(--ink-dim); text-align: center; line-height: 1.2;
@@ -350,8 +355,9 @@ function subLabel(key) {
 .lv { font-size: 9px; color: var(--ink-faint); font-family: Consolas, monospace; }
 
 .pager {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 8px; border-top: 1px solid var(--line-soft); flex: none;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 6px; border-top: 1px solid var(--line); flex: none;
+  background: #f6e3bb;
 }
 .pinfo { font-size: 11px; color: var(--ink-faint); font-family: Consolas, monospace; }
 </style>

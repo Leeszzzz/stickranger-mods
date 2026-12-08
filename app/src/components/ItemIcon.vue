@@ -76,17 +76,22 @@ const style = computed(() => {
   align-items: center;
   justify-content: center;
   flex: none;
-  /* Tiles are drawn on black in-game; a black bed avoids grey fringes on the
-     anti-aliased edges of the source gif. */
+  /* The sheet's tiles have an opaque black background (the game draws items on
+     black panels), so black is the honest bed -- anything else would show as a
+     seam against the sprite's own edge pixels. */
   background: #000;
 }
 .item-icon.framed {
+  /* Cream hairline + red hairline reads as an inset display window rather than
+     a bare black block on the panel. */
   border: 1px solid var(--line);
-  border-radius: 3px;
+  outline: 1px solid #2a1205;
+  outline-offset: -1px;
 }
 .item-icon.empty {
-  background: #14171b;
+  background: #e9d5ab;
   border-color: var(--line-soft);
+  outline: 0;
 }
 
 .tile-wrap {

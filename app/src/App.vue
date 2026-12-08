@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { MAIN_MODS, EXTRA_MODS, modLabel, KNOWN_ISSUES } from './mods.js';
-import { readMeta, ageText, clearSave, downloadSave } from './lib/autosave.js';
+import { readMeta, ageText, clearSave } from './lib/autosave.js';
 
 const q = ref('');
 const showExtra = ref(false);
@@ -51,82 +51,101 @@ function dropSave(mod) {
   clearSave(mod.id);
   refreshMetas();
 }
-
-function exportSave(mod) {
-  const saved = metaOf(mod.id);
-  if (!saved) return;
-  // Read the raw string straight from storage, not the metadata record.
-  const raw = localStorage.getItem(`sr.save.${mod.id}`);
-  if (raw) downloadSave(mod.id, raw);
-}
 </script>
 
 <template>
-  <header class="hub-head">
-    <div class="wrap">
-      <h1>Stick Ranger</h1>
-      <div class="search">
-        <input v-model="q" type="search" placeholder="搜索模组 / 作者…" autocomplete="off" />
+  <div class="hub">
+    <header class="hub-head">
+      <div class="wrap">
+        <h1>Stick Ranger</h1>
+        <span class="tagline">模组合集</span>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap">
-    <div v-if="mainList.length" class="grid">
-      <article v-for="m in mainList" :key="m.id" class="card">
-        <div class="top">
-          <span class="title">{{ modLabel(m) }}</span>
-          <span v-if="metaOf(m.id)" class="saved-dot" title="有存档"></span>
+    <nav class="hub-nav">
+      <div class="wrap">
+        <div class="hub-search">
+          <input v-model="q" type="search" placeholder="搜索模组 / 作者…" autocomplete="off" />
         </div>
-        <div class="author">{{ m.author }}</div>
-        <div class="note">{{ m.note }}</div>
-        <p v-if="issueFor(m.id)" class="issue">{{ issueFor(m.id).note }}</p>
-        <div class="foot">
-          <span class="save-state">{{ metaOf(m.id) ? ageText(metaOf(m.id).at) : '' }}</span>
-          <span class="actions">
-            <button v-if="metaOf(m.id)" class="btn ghost" @click="dropSave(m)">清档</button>
-            <button class="btn primary" @click="play(m)">开始</button>
-          </span>
+        <span class="count">{{ mainList.length }} 个版本</span>
+      </div>
+    </nav>
+
+    <div class="hub-crumb">
+      <b>常规版本</b> · 每个模组的主线构建
+    </div>
+
+    <div class="hub-field">
+      <main class="hub-main">
+        <div v-if="mainList.length" class="grid">
+          <article v-for="m in mainList" :key="m.id" class="card">
+            <div class="top">
+              <span class="title">{{ m.title }}</span>
+              <span class="ver">{{ m.version }}</span>
+              <span v-if="metaOf(m.id)" class="saved-dot" title="有存档"></span>
+            </div>
+            <div class="author">{{ m.author }}</div>
+            <div class="note">{{ m.note }}</div>
+            <p v-if="issueFor(m.id)" class="issue">{{ issueFor(m.id).note }}</p>
+            <div class="foot">
+              <span class="save-state">{{ metaOf(m.id) ? ageText(metaOf(m.id).at) : '' }}</span>
+              <span class="actions">
+                <button v-if="metaOf(m.id)" class="btn ghost" @click="dropSave(m)">清档</button>
+                <button class="btn primary" @click="play(m)">开始</button>
+              </span>
+            </div>
+          </article>
         </div>
-      </article>
+
+        <p v-else class="empty">没有匹配的模组</p>
+
+        <div class="extra-toggle">
+          <button class="link-btn" :class="{ 'is-open': extraVisible }" @click="showExtra = !showExtra">
+            非常规版本
+            <span class="count">{{ EXTRA_MODS.length }}</span>
+            <span v-if="extraVisible" class="fold">收起</span>
+          </button>
+        </div>
+
+        <section v-if="extraVisible" class="extra">
+          <p class="extra-note">
+            以下为旧版本、精简分支、测试构建与原型。部分模组在特定浏览器或新版下适配有问题，可能无法正常加载或存档。
+          </p>
+          <div v-if="extraList.length" class="grid">
+            <article v-for="m in extraList" :key="m.id" class="card">
+              <div class="top">
+                <span class="title">{{ m.title }}</span>
+                <span class="ver">{{ m.version }}</span>
+                <span v-if="metaOf(m.id)" class="saved-dot" title="有存档"></span>
+              </div>
+              <div class="author">{{ m.author }}</div>
+              <div class="note">{{ m.note }}</div>
+              <p v-if="issueFor(m.id)" class="issue">{{ issueFor(m.id).note }}</p>
+              <div class="foot">
+                <span class="save-state">{{ metaOf(m.id) ? ageText(metaOf(m.id).at) : '' }}</span>
+                <span class="actions">
+                  <button v-if="metaOf(m.id)" class="btn ghost" @click="dropSave(m)">清档</button>
+                  <button class="btn primary" @click="play(m)">开始</button>
+                </span>
+              </div>
+            </article>
+          </div>
+          <p v-else class="empty">没有匹配的模组</p>
+        </section>
+      </main>
     </div>
 
-    <p v-if="!mainList.length" class="empty">没有匹配的模组</p>
-
-    <div class="extra-toggle">
-      <button class="link-btn" @click="showExtra = !showExtra">
-        {{ extraVisible ? '收起' : '非常规版本' }}
-        <span class="count">{{ EXTRA_MODS.length }}</span>
-      </button>
-    </div>
-
-    <section v-if="extraVisible" class="extra">
-      <p class="extra-note">
-        以下为旧版本、精简分支、测试构建与原型。部分模组在特定浏览器或新版下适配有问题，可能无法正常加载或存档。
+    <footer class="hub-foot">
+      <p>
+        Please support ha55ii, the original creator of SR, by playing his games on
+        <a href="https://dan-ball.jp" target="_blank" rel="noopener">dan-ball.jp</a>,
+        including the original SR and other web games.
       </p>
-      <div v-if="extraList.length" class="grid">
-        <article v-for="m in extraList" :key="m.id" class="card">
-          <div class="top">
-            <span class="title">{{ modLabel(m) }}</span>
-            <span v-if="metaOf(m.id)" class="saved-dot" title="有存档"></span>
-          </div>
-          <div class="author">{{ m.author }}</div>
-          <div class="note">{{ m.note }}</div>
-          <p v-if="issueFor(m.id)" class="issue">{{ issueFor(m.id).note }}</p>
-          <div class="foot">
-            <span class="save-state">{{ metaOf(m.id) ? ageText(metaOf(m.id).at) : '' }}</span>
-            <span class="actions">
-              <button v-if="metaOf(m.id)" class="btn ghost" @click="dropSave(m)">清档</button>
-              <button class="btn primary" @click="play(m)">开始</button>
-            </span>
-          </div>
-        </article>
-      </div>
-      <p v-else class="empty">没有匹配的模组</p>
-    </section>
-  </main>
-
-  <footer class="hub-foot wrap">
-    <p>游戏版权归 ha55ii / DAN-BALL 所有 · <a href="http://dan-ball.jp" target="_blank" rel="noopener">dan-ball.jp</a></p>
-  </footer>
+      <p class="contact">
+        如有问题请联系作者邮箱
+        <a href="mailto:leesszz@163.com">leesszz@163.com</a>，bilibili 账号
+        <a href="https://space.bilibili.com/622550948" target="_blank" rel="noopener">space.bilibili.com/622550948</a>
+      </p>
+    </footer>
+  </div>
 </template>

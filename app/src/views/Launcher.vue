@@ -276,7 +276,7 @@ function onClearBag() {
         {{ fullscreen ? '退出全屏' : '全屏' }}
       </button>
       <button class="btn ghost" :class="{ primary: showInspector }" @click="showInspector = !showInspector; nextTick(fitGame)">
-        修改器
+        侧栏
       </button>
     </div>
 
@@ -293,7 +293,7 @@ function onClearBag() {
 
       <div v-if="showInspector" class="side-shell">
         <div class="side-tabs">
-          <button :class="{ on: sideTab === 'edit' }" @click="sideTab = 'edit'">修改器</button>
+          <button :class="{ on: sideTab === 'edit' }" @click="sideTab = 'edit'">存档修改</button>
           <button :class="{ on: sideTab === 'items' }" @click="sideTab = 'items'">
             物品
             <span v-if="catalog" class="tab-n">{{ catalog.items.length }}</span>
