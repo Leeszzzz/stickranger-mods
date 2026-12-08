@@ -30,6 +30,7 @@ const showInspector = ref(true);
 const sideTab = ref('edit');       // 'edit' | 'items'
 const catalog = ref(null);
 const pickedItem = ref(null);
+const bagState = ref({ total: 0, used: 0 });
 const gameScale = ref(1);
 
 let host = null;
@@ -106,6 +107,7 @@ onMounted(async () => {
     await cat.sheet.ready;
   }
   catalog.value = cat;
+  bagState.value = host.bagUsage();
 
   fitGame();
   window.addEventListener('resize', onResize);
@@ -213,14 +215,42 @@ function onPatch(patch) {
 }
 
 /**
- * Clicking an item in the browser selects it for the next slot edit. Wiring to
- * an actual write comes with the inventory screen; for now it just echoes the
- * choice so the catalog is verifiably live.
+ * Item chosen in the browser.
+ *
+ * A single click passes one item; batch mode passes an array. Both land in the
+ * bag — equipment slots are excluded on purpose, because the main slot is
+ * class-checked every frame and a wrong write freezes the game.
  */
-function onPickItem(it) {
-  pickedItem.value = it;
-  statusKind.value = 'ok';
-  statusText.value = `已选：${it.name}`;
+function onPickItem(pick) {
+  if (!host) return;
+  const list = Array.isArray(pick) ? pick : [pick];
+  const entries = list.map((it) => ({ id: it.id, grade: it.grade }));
+  const res = host.addItems(entries);
+
+  pickedItem.value = Array.isArray(pick) ? null : pick;
+  if (res.ok) {
+    statusKind.value = 'ok';
+    const n = res.placed;
+    statusText.value = `已放入 ${n} 件`;
+    bagState.value = host.bagUsage();
+  } else {
+    statusKind.value = 'warn';
+    statusText.value = '导入失败';
+  }
+  if (res.warnings && res.warnings.length) {
+    statusKind.value = 'warn';
+    statusText.value = res.warnings[0];
+  }
+}
+
+function onClearBag() {
+  if (!host) return;
+  const res = host.clearBag();
+  if (res.ok) {
+    bagState.value = host.bagUsage();
+    statusText.value = '背包已清空';
+    statusKind.value = 'ok';
+  }
 }
 </script>
 
@@ -279,7 +309,9 @@ function onPickItem(it) {
           <ItemBrowser
             v-else
             :catalog="catalog"
+            :bag="bagState"
             @pick="onPickItem"
+            @clear-bag="onClearBag"
           />
         </div>
       </div>

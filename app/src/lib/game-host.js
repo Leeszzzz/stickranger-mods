@@ -243,6 +243,41 @@ export class GameHost {
     return this.catalog || null;
   }
 
+  /** Bag capacity meter. */
+  bagUsage() {
+    if (!this.adapter) return { total: 0, used: 0 };
+    return this.bridge.bagUsage(this.adapter);
+  }
+
+  /**
+   * Put items into the bag. `entries` is [{id, grade}]; a single item is just a
+   * one-element array, so single and batch import share this path.
+   */
+  addItems(entries, opts) {
+    if (!this.adapter) return { ok: false, placed: 0, skipped: 0, warnings: ['未就绪'] };
+    const res = this.bridge.addItems(this.adapter, entries, opts);
+    if (res.ok) {
+      const str = this.bridge.freshSave(this.adapter);
+      if (str) {
+        writeSave(this.mod.id, str, 'edit');
+        this.lastSaved = str;
+      }
+      this.pushState();
+    }
+    return res;
+  }
+
+  clearBag() {
+    if (!this.adapter) return { ok: false };
+    const res = this.bridge.clearBag(this.adapter);
+    if (res.ok) {
+      const str = this.bridge.freshSave(this.adapter);
+      if (str) { writeSave(this.mod.id, str, 'edit'); this.lastSaved = str; }
+      this.pushState();
+    }
+    return res;
+  }
+
   // ------------------------------------------------------------- commands
 
   /** Snapshot the live state to storage on demand. */

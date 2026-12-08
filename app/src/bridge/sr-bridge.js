@@ -437,6 +437,81 @@
     }
   }
 
+  // --------------------------------------------------------------------- items
+
+  // Bag slots, inclusive. 4..7 are the four characters' equipment; 16..40 the
+  // 25 carried slots.
+  var BAG_FIRST = 16;
+  var BAG_LAST = 40;
+
+  /**
+   * Write items into the bag.
+   *
+   * Equipment (slots 4..7) is deliberately off limits here: its main slot is
+   * checked against the character's class every frame, so a wrong guess freezes
+   * the game. The bag has no such constraint.
+   *
+   * @param {Array<{id:number, grade?:number}>} entries
+   * @param {{replace?:boolean}} opts  replace=true clears the bag first
+   * @returns {{ok:boolean, placed:number, skipped:number, warnings:string[]}}
+   */
+  function addItems(ad, entries, opts) {
+    var w = ad.win, f = ad.fields;
+    var warnings = [];
+    if (!f.item || !w[f.item]) return { ok: false, placed: 0, skipped: entries.length, warnings: ['该模组没有背包字段'] };
+
+    var ids = w[f.item];
+    var g1 = f.sub1 ? w[f.sub1] : null;
+    var gradeArr = g1 || w[f.itemLevel];
+
+    if (opts && opts.replace) {
+      for (var z = BAG_FIRST; z <= BAG_LAST; z++) {
+        ids[z] = 0;
+        if (gradeArr) gradeArr[z] = 0;
+      }
+    }
+
+    // Find the first free slot, then fill forward.
+    var slot = BAG_FIRST;
+    var placed = 0, skipped = 0;
+    for (var i = 0; i < entries.length; i++) {
+      while (slot <= BAG_LAST && ids[slot]) slot++;
+      if (slot > BAG_LAST) { skipped += entries.length - i; break; }
+      var e = entries[i];
+      ids[slot] = e.id;
+      if (gradeArr && e.grade != null) gradeArr[slot] = e.grade;
+      placed++;
+      slot++;
+    }
+    if (skipped) warnings.push('背包已满，' + skipped + ' 件未放入');
+
+    var applied = applySave(ad, freshSave(ad));
+    if (!applied.ok) warnings.push('存档回写失败：' + applied.reason);
+    return { ok: applied.ok, placed: placed, skipped: skipped, warnings: warnings };
+  }
+
+  /** Total / used bag capacity, for the UI meter. */
+  function bagUsage(ad) {
+    var w = ad.win, f = ad.fields;
+    if (!f.item || !w[f.item]) return { total: 0, used: 0 };
+    var ids = w[f.item], used = 0;
+    for (var i = BAG_FIRST; i <= BAG_LAST; i++) if (ids[i]) used++;
+    return { total: BAG_LAST - BAG_FIRST + 1, used: used };
+  }
+
+  /** Empty the bag. */
+  function clearBag(ad) {
+    var w = ad.win, f = ad.fields;
+    if (!f.item || !w[f.item]) return { ok: false };
+    var ids = w[f.item], g1 = f.sub1 ? w[f.sub1] : null;
+    for (var i = BAG_FIRST; i <= BAG_LAST; i++) {
+      ids[i] = 0;
+      if (g1) g1[i] = 0;
+    }
+    var applied = applySave(ad, freshSave(ad));
+    return { ok: applied.ok };
+  }
+
   // A null render buffer means the anti-cheat pass already rejected state.
   function isFrozen(ad) {
     return ad.win.D === null || ad.win.E === null;
@@ -451,6 +526,9 @@
     readState: readState,
     applyPatch: applyPatch,
     applySave: applySave,
+    addItems: addItems,
+    bagUsage: bagUsage,
+    clearBag: clearBag,
     isFrozen: isFrozen,
     maxUnlockedMonsterLevel: maxUnlockedMonsterLevel,
     totalPoints: totalPoints,

@@ -120,6 +120,68 @@
   var JOB_NAMES = ['—', '拳套', '剑', '弓', '法术', '法杖', '枪械', '鞭', '环'];
 
   /**
+   * Build the sub-categories for one category.
+   *
+   * Mods reuse `kind` far beyond the canonical range -- Cavern defines 115 kinds
+   * where vanilla had ~40 -- so a fixed table cannot cover them. Instead:
+   *
+   *   武器   sub-divide by job (weapon form); these are the player's real axes
+   *   其他   sub-divide by kind; each kind is one accessory family (all 8
+   *          levels of "Quick's Card" share a kind and a sprite tile)
+   *   rest   one kind per category, so sub-divide by grade (item level)
+   *
+   * A kind's label comes from its lowest-grade member, which is the base item
+   * ("Quick's Card" rather than "Quick's Card 7").
+   */
+  function buildSubcategories(items) {
+    var byCat = {};
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      (byCat[it.category] = byCat[it.category] || []).push(it);
+    }
+
+    var result = {};
+    Object.keys(byCat).forEach(function (cat) {
+      var list = byCat[cat];
+      var subs;
+
+      if (cat === '武器') {
+        // One entry per weapon form actually present.
+        var byJob = {};
+        list.forEach(function (it) {
+          if (it.job >= 1 && it.job <= 8) (byJob[it.job] = byJob[it.job] || []).push(it);
+        });
+        subs = Object.keys(byJob).map(function (j) {
+          return { key: 'job:' + j, label: JOB_NAMES[+j], count: byJob[j].length };
+        }).sort(function (a, b) { return a.key.localeCompare(b.key); });
+
+      } else if (cat === '其他') {
+        // Each kind is a family; label it with the base member's name.
+        var byKind = {};
+        list.forEach(function (it) { (byKind[it.kind] = byKind[it.kind] || []).push(it); });
+        subs = Object.keys(byKind).map(function (k) {
+          var group = byKind[k].slice().sort(function (a, b) { return a.grade - b.grade; });
+          var base = group[0].name.replace(/\s+\d+$/, '').trim();
+          return { key: 'kind:' + k, label: base, count: group.length };
+        }).sort(function (a, b) { return a.label.localeCompare(b.label); });
+
+      } else {
+        // Single-kind categories: sub-divide by item level.
+        var byGrade = {};
+        list.forEach(function (it) { (byGrade[it.grade] = byGrade[it.grade] || 0); byGrade[it.grade]++; });
+        subs = Object.keys(byGrade).map(function (g) {
+          return { key: 'grade:' + g, label: 'Lv' + g, count: byGrade[g] };
+        }).sort(function (a, b) {
+          return parseInt(a.key.slice(6), 10) - parseInt(b.key.slice(6), 10);
+        });
+      }
+
+      result[cat] = subs;
+    });
+    return result;
+  }
+
+  /**
    * Build a catalog bound to one game window.
    * @returns {{ok:boolean, reason?:string, items:Array, byId:Object, categories:Array, sheet:Object}}
    */
@@ -144,6 +206,7 @@
       items: items,
       byId: byId,
       categories: CATEGORY_ORDER,
+      subcategories: buildSubcategories(items),
       jobNames: JOB_NAMES,
       dmgTypes: DMG_TYPES,
       sheet: spriteSheet(win),

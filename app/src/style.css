@@ -1,6 +1,23 @@
 /* Dark, low-chrome shell: the game canvas is the only thing that should draw
  * attention, so surrounding UI stays quiet. */
 
+/* Scrollbars: the default Windows one is a bright grey slab that fights the
+ * dark UI. Thin, low-contrast, and only visible while there is overflow. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #333a45 transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #333a45;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #465061; background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
 :root {
   --bg: #121417;
   --panel: #191c21;
