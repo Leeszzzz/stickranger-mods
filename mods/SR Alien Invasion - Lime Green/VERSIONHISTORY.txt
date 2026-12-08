@@ -1,0 +1,21 @@
+VERSION HISTORY
+
+=================================================
+Version 1.1 (Beta)
++ Hulk’s card + Boxer range bug fix. Hulk’s card now affects boxer/whipper hitboxes
++ Better Money balancing (hopefully it’s better…)
++ Scroll bug fix
++ Lighthouse bug fix
++ Fixed resistances of some enemies
++ Better weapon balancing (hopefully it’s better…)
++ Reallocated Dog
+
+=================================================
+Version 1.0 (Beta)
+
++ Custom tier 1 and tier 2 stages (20 in total) implemented, up to and including UFO Megaboss.
++ Many new species, heads, and special stages implemented.
++ Soundtrack added.
++ Custom tier 1, tier 2, and “special” weapons for all 8 original classes added.
++ Modified tier 1 and tier 2 compo items added. Some entirely custom made compo items added. (This includes new compo item “types”.)
++ Introduced Dog

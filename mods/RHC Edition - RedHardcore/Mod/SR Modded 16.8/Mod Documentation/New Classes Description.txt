@@ -1,0 +1,14 @@
+Dual Swordsman
+
+A class which uses 2 Swords as its weapon and sways them alternatively as the attack. Meant to be a "Half Boxer, Half Gladiator" in terms of attack power and attack speed.
+
+More description: http://fanball.wikia.com/wiki/Dual_Swordsman
+
+
+Hammerer
+
+Created by Samuel17 from DB/FB wiki, this is a class which uses a hammer as its weapon. Attacks provides Knockback and packs a huge punch, but at the expense of having slow attacks.
+
+More description: http://fanball.wikia.com/wiki/Hammerer
+
+Note: All Knockback powers are halved in this mod.

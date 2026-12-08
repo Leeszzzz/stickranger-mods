@@ -1,0 +1,23 @@
+Heads:
+23 - Smiley (Smug)
+24 - Smiley (Pain) 
+25 - Computer 
+26 - Alien 
+27 - Box (Creeper Face) 
+28 - W/Crown 
+29 - Hexagon 
+30 - Shell 
+31 - Spear 
+32 - Z 
+33 - Headcannon 
+34 - Headcannon (Upside-Down) 
+35 - Headcannon (Angry) 
+36 - Headcannon (Angry, Upside-Down) 
+37 - Cube 
+38 - X (Macabre) 
+39 - Cap (Super) 
+40 - Snorkel
+41 - Diamond (Inverted)
+42 - Smiley (Nightmare Fuel)
+43 - Skull (Semi-Realistic)
+44 - U/Bow

@@ -1,0 +1,250 @@
+<script setup>
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { getMod, modLabel } from '../mods.js';
+import { GameHost } from '../lib/game-host.js';
+import { readMeta, ageText, downloadSave, readFile } from '../lib/autosave.js';
+import SaveInspector from '../components/SaveInspector.vue';
+
+// The game canvas, and therefore the iframe's internal viewport, is fixed at
+// this size. Everything else scales the element, never the document, so the
+// game's getBoundingClientRect-based pointer math stays exact.
+const GAME_W = 512;
+const GAME_H = 384;
+
+const params = new URLSearchParams(location.search);
+const modId = params.get('mod') || '';
+const mod = getMod(modId);
+
+const iframeEl = ref(null);
+const shellEl = ref(null);
+const wrapEl = ref(null);
+const stageEl = ref(null);
+
+const statusKind = ref('loading');
+const statusText = ref('加载中…');
+const state = ref(null);
+const fullscreen = ref(false);
+const savedAt = ref(null);
+const showInspector = ref(true);
+const gameScale = ref(1);
+
+let host = null;
+let ro = null;
+
+const missingMod = computed(() => !mod);
+
+/**
+ * Fit the 512x384 frame into the available area.
+ *
+ * Fullscreen: scale so the game exactly touches one pair of stage edges (the
+ * limiting dimension), i.e. fill width *or* height, whichever binds first, and
+ * letterbox the other axis. Fractional scales are allowed here -- the point is
+ * to fill the screen, and pointer mapping stays exact because only the iframe
+ * element is scaled.
+ *
+ * Inline: same fit but capped at 2x so the game does not dominate the panel.
+ */
+function fitGame() {
+  const stage = stageEl.value;
+  const wrap = wrapEl.value;
+  if (!stage || !wrap) return;
+
+  const pad = fullscreen.value ? 0 : 36;   // matches .stage padding
+  const availW = Math.max(64, stage.clientWidth - pad);
+  const availH = Math.max(64, stage.clientHeight - pad);
+
+  // The limiting ratio: this is "fill height or width, whichever first".
+  const raw = Math.min(availW / GAME_W, availH / GAME_H);
+
+  let scale = Math.max(0.2, raw);
+  if (!fullscreen.value) scale = Math.min(scale, 2);   // keep the inline view modest
+
+  gameScale.value = scale;
+
+  // A transform does not affect layout, so reserve the scaled footprint or the
+  // flex centring will drift.
+  wrap.style.width = `${GAME_W * scale}px`;
+  wrap.style.height = `${GAME_H * scale}px`;
+  const frame = wrap.querySelector('iframe');
+  if (frame) {
+    frame.style.setProperty('--game-scale', String(scale));
+  }
+}
+
+function onResize() {
+  fitGame();
+}
+
+onMounted(async () => {
+  if (!mod) return;
+  document.title = modLabel(mod);
+  const meta = readMeta(mod.id);
+  savedAt.value = meta ? meta.at : null;
+
+  await nextTick();
+  host = new GameHost(iframeEl.value, mod, {
+    onStatus(kind, text) {
+      statusKind.value = kind;
+      statusText.value = text;
+    },
+    onState(st) {
+      state.value = st;
+    },
+    onSaved() {
+      savedAt.value = Date.now();
+    },
+  });
+  await host.start();
+
+  fitGame();
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver && stageEl.value) {
+    ro = new ResizeObserver(fitGame);
+    ro.observe(stageEl.value);
+  }
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  window.addEventListener('keydown', onKey);
+});
+
+onBeforeUnmount(() => {
+  if (host) host.destroy();
+  window.removeEventListener('resize', onResize);
+  if (ro) ro.disconnect();
+  document.removeEventListener('fullscreenchange', syncFullscreen);
+  window.removeEventListener('keydown', onKey);
+});
+
+// Native fullscreen is the only one that removes browser chrome, so mirror it.
+function syncFullscreen() {
+  fullscreen.value = !!document.fullscreenElement;
+  nextTick(fitGame);
+}
+
+/**
+ * Enter real fullscreen (what F11 gives you), not just a CSS layout change.
+ * If the browser refuses -- no user gesture, or a restricted embedding context
+ * -- fall back to the CSS-only variant so the game still fills the window.
+ */
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+  const el = shellEl.value;
+  if (el && el.requestFullscreen) {
+    el.requestFullscreen().then(
+      () => nextTick(fitGame),
+      () => {
+        // Refused: keep the filled layout without native chrome hiding.
+        fullscreen.value = true;
+        nextTick(fitGame);
+      }
+    );
+  } else {
+    fullscreen.value = true;
+    nextTick(fitGame);
+  }
+}
+
+function onKey(e) {
+  // F11 / Ctrl+F: real fullscreen, matching desktop convention.
+  if (e.key === 'F11') {
+    e.preventDefault();
+    toggleFullscreen();
+    return;
+  }
+  if (e.key === 'Escape' && document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+  if (e.key === 'Escape' && fullscreen.value) {
+    fullscreen.value = false;
+    nextTick(fitGame);
+  }
+}
+
+function back() {
+  location.href = 'index.html';
+}
+
+function saveNow() {
+  if (!host) return;
+  if (host.saveNow()) {
+    savedAt.value = Date.now();
+    statusKind.value = 'ok';
+    statusText.value = '已保存';
+  } else {
+    statusKind.value = 'warn';
+    statusText.value = '保存失败';
+  }
+}
+
+function exportSave() {
+  const str = host && host.currentSave();
+  if (str) downloadSave(mod.id, str);
+}
+
+async function importSave(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file || !host) return;
+  const str = await readFile(file);
+  const res = host.loadExternal(str);
+  statusKind.value = res.ok ? 'ok' : 'bad';
+  statusText.value = res.ok ? '存档已导入' : '导入失败：' + res.reason;
+}
+
+function onPatch(patch) {
+  if (!host) return { ok: false, warnings: ['未就绪'] };
+  const res = host.patch(patch);
+  if (res.ok) savedAt.value = Date.now();
+  return res;
+}
+</script>
+
+<template>
+  <div v-if="missingMod" class="wrap" style="padding:48px 24px">
+    <p>未找到该模组。<a href="index.html">返回列表</a></p>
+  </div>
+
+  <div v-else ref="shellEl" class="shell" :class="{ fs: fullscreen }">
+    <div class="bar">
+      <button class="back" @click="back">← 返回</button>
+      <span class="name">{{ modLabel(mod) }}</span>
+      <span class="by">{{ mod.author }}</span>
+      <span class="spacer"></span>
+      <span class="status" :class="statusKind">{{ statusText }}</span>
+      <button class="btn ghost" @click="saveNow">保存</button>
+      <button class="btn ghost" @click="exportSave">导出</button>
+      <label class="btn ghost" style="cursor:pointer">
+        导入
+        <input type="file" accept=".txt,text/plain" style="display:none" @change="importSave" />
+      </label>
+      <button class="btn" :class="{ primary: !fullscreen }" @click="toggleFullscreen" title="F11">
+        {{ fullscreen ? '退出全屏' : '全屏' }}
+      </button>
+      <button class="btn ghost" :class="{ primary: showInspector }" @click="showInspector = !showInspector; nextTick(fitGame)">
+        修改器
+      </button>
+    </div>
+
+    <div class="work">
+      <div ref="stageEl" class="stage">
+        <div ref="wrapEl" class="frame-wrap">
+          <iframe
+            ref="iframeEl"
+            title="game"
+            allow="autoplay"
+          ></iframe>
+        </div>
+      </div>
+
+      <SaveInspector
+        v-if="showInspector"
+        :state="state"
+        :mod="mod"
+        @patch="onPatch"
+      />
+    </div>
+  </div>
+</template>

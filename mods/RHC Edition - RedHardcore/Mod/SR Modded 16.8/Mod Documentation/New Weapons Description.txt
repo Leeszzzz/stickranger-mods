@@ -1,0 +1,158 @@
+New Mountaintop weapons
+
+Ice Claw 6 (Boxer)
+AT 10-20, AGI 15-32, Range 15, MP 60, Type Ice, BAT 8-12 x3 + 8-12 x2 (Slow 20%), Sells for $2500.
+Upon magical activation creates 3 needles. When they hit an enemy the needles further splits into 2 small needles dealing the same damage and slowing effects. Any buffs done on the magical attacks will affect both the main needles and the smaller ones.
+
+Poison Blade 6 (Gladiator)
+AT 20-25, AGI 20-30, Range 30, MP 40, Type Poison, BAT 7-7 (0.5s), Sells for $2500.
+Creates 10 poison needles as magical attacks, poisoning all enemies caught within. The needles are released like the Fire Blade and does not move.
+
+Magical Blast 6 (Magician)
+AT 24-36 x16, AGI 120-135, Range 90, Type Physical, Sells for $2500.
+Creates a burst of 16 balls which flies through the field and hit enemies. The balls can bounce off terrain.
+
+Blizzard Staff 6 (Priest)
+AT 0-0, AGI 80-90, Range 70, Type Ice, BAT 8-12 (Constant 6) (Slow 20%), Sells for $2500.
+Creates the mine attack as usual. However the mine does not deal damage by itself. Instead it constantly produces snowflakes which hits enemies and slows them.
+
+Holy Light Flail 6 (Whipper)
+AT 6-23, AGI 15-20, Range 40, MP 300, Type Thunder, BAT 1-88 x3, Sells for $2500.
+Upon magical activation releases 3 lasers which behaves like the attack of the Grey Big Box Snake: The lasers does not deal any damage, but releases a laser cutting through the entire screen which deals splash damage when they hit the terrain.
+
+Toxic Chakram 6 (Angel)
+AT 8-9, AGI 20-30, Range 60, MP 666, Type Poison, BAT 6-6 (1.32s) (Constant 66), Sells for $2500.
+Works like the Charge Chakram 6, but poison needles are produced. The needles no longer accelerate like the Charge Chakram 6 and lasts for only 1.32s.
+
+Hell Fire Maul 6 (Hammerer)
+AT 105-140, AGI 80-90, Range 25, MP 180, Type Fire, BAT 6-6 x50 (Burn 8%), Knockback 35, Sells for $2500.
+Produces lots of heat clouds as the magical attack, meant to be a reference to the Pyramid Boss's attack but is not an exact replica. Heat gases last for 1.5s.
+
+
+Inferno A Special Weapon Set
+
+Midas Touch 7 (Boxer)
+AT 60-90, AGI 5-10, Range 15, Type Physical, Sells for $2500.
+Essentially a weakened Mach Cestus. However this Glove has 7% chance of generating gold each hit just as if a Gold rush Card is equipped. Works independently with any equipped Gold rush Card.
+
+Blood Lust 7 (Gladiator)
+AT 100-150, AGI 20-30, Range 30, Type Physical, Sells for $2500.
+Essentially a weakened Great Sword. However this Sword heals the wielder by 4% of damage done each hit just as if a Vampire's Card 3 is equipped. Works independently with any equipped Vampire's Card.
+
+Soul Seeker 7 (Sniper)
+AT 15-20 x6, AGI 30-40, Range 90, MP 45, Type Ice, BAT 30-45 (Slow 20%), Sells for $2500.
+Shoots 6 arrows which can produce cold mists that slows enemies. The arrows have innate Guide Length of 50.
+
+Force Shock 7 (Magician)
+AT 1-99 x3, AGI 80-90, Range 80, Type Thunder, BAT 1-66, Sells for $2500.
+Spawns 3 thunderbolts which creates a shock that deals splash damage when the thunderbolt hits an enemy or the terrain. The thunderbolts, when hitting enemies, also causes a knockback of magnitude 20 to the enemy it hits. The knockback can be stacked with those from the Knockback's Card.
+
+Holy Realm 7 (Priest)
+AT 10-15, AGI 80-90, Range 90, Type Physical, Sells for $2500.
+Each time the Priest attacks with this staff all other characters heal 5 LP.
+
+Time Stop 7 (Gunner)
+AT 36-48 x6, AGI 160-180, Range 80, Type Freeze, Freeze Time 0.5s, $200 shooting cost, Sells for $2500.
+Creates a burst of cold mist which freezes all enemies caught within for 0.5s.
+
+Gluttony 7 (Whipper)
+AT 75-150, AGI 15-20, Range 40, Type Physical, Sells for $2500.
+Essentially a weakened Morning Star. However this Whip has 5% chance of generating an Onigiri each hit just as if an ONIGIRI's Card is equipped. Works independently with any equipped ONIGIRI's Card.
+
+The Fallen 7 (Angel)
+AT 6-6, AGI 6-16, Range 66, MP 66, Type Freeze, BAT 6-6 x6 (0s), Sells for $2500.
+A combination of the Chakram and the Quick Rings. This Ring grants the Angel 2 extra rings (Max rings still capped at 6) and also gives the Angel a dark grey body. Rings can deal damage multiple times like the Chakram and upon full MP releases 6 dark grey clouds which damages enemies. Despite being a Freeze type weapon, attacks from this weapon has no freezing capabilities. Equipping a Diamond is possible but gives no effect.
+
+Prickliness 7 (Dual Swordsman)
+AT 80-120, AGI 30-36, Range 20, MP 0, Type Physical, BAT 40-60 x3, Sells for $2500.
+This Dual Sword's magical effect is not MP based. Instead it has a 15% chance of activating the magical effect where 3 needles pop out from the sword dealing the specified damage. Also has 15% of creating a large spike falling down dealing 80-120 splash damage to enemies. The large spike is unaffected by any AT increment methods like the attacks from Spirits and Souls.
+
+Power Burst 7 (Hammerer)
+AT 150-250, AGI 80-90, Range 25, Type Physical, Knockback 80, Critical 20%, +400%, Sells for $2500.
+While damage is reduced compared with Sledgehammer 7, the critical chance makes its DPS slightly stronger than Sledgehammer 7.
+
+
+Grassland A Special Weapon Set
+
+Heavy Glove 2 (Boxer)
+AT 36-54, AGI 30-45, Range 15, Type Physical, Sells for $375.
+Has the same AT as the Mach Claw 5, but the high AGI makes its DPS only 20% of Mach Claw 5. A Boxer with 35 DEX wielding this weapon will make this weapon work exactly like Mach Claw 5. 
+
+Heavy Sword 2 (Gladiator)
+AT 48-64, AGI 60-80, Range 30, Type Physical, Sells for $375.
+Has higher AT than Long Sabel 4, but its high AGI makes it weaker than Sabel 3.
+
+Heavy Arrow 2 (Sniper)
+AT 80-100, AGI 90-120, Range 90, Type Physical, Sells for $375.
+Shoots an arrow twice as long which deals immense damage, at the cost of having a huge AGI.
+
+Heavy Metal 2 (Magician)
+AT 150-210, AGI 180-225, Range 90, Type Physical, Sells for $375.
+Drops a large ball on enemies dealing huge damage.
+
+Heavy Staff 2 (Priest)
+AT 18-24, AGI 200-250, Range 70, Type Physical, Sells for $375.
+A staff which deals intense damage compared with many other staves, but attacks much slower.
+
+Heavy Blast 2 (Gunner)
+AT 240-400, AGI 240-270, Range 80, Type Physical, $50 shooting cost, Sells for $375.
+Shoots a huge bullet that travels like the main bullet from the Bazooka 2. Does not leave any residues.
+
+Heavy Whip 2 (Whipper)
+AT 36-54, AGI 45-60, Range 40, Type Physical, Sells for $375.
+A slow whip that hits hard.
+
+Heavy Ring 2 (Angel)
+AT 60-80, AGI 60-90, Range 60, Type Physical, Sells for $375.
+Hits harder than the Power Circle 4, but its high AGI makes extra rings nearly useless unless a Quick's Card and/or Catapult's Card is equipped.
+
+Heavy Dual Sword 2 (Dual Swordsman)
+AT 30-36, AGI 36-48, Range 20, Type Physical, Sells for $375.
+A set of heavy hitting Dual Swords with slower attack rates. 
+
+Heavy Hammer 2 (Hammerer)
+AT 400-600, AGI 270-360, Range 25, Type Physical, Knockback 100, Sells for $375.
+Even stronger than the Charge Hammer 2 both in terms of AT and Knockback power, but has higher AGI and lacks the ability to deal splash damage.
+
+
+Desert A Special Weapon Set
+
+Flame Knuckle 4 (Boxer)
+AT 8-16, AGI 15-28, Range 15, MP 80, Type Fire, BAT 4-8 x3 (Burn 8%), Sells for $1000.
+Releases 3 blazes that deals splash damage and reflect off terrain. Blazes lasts for 6s. The attack resembles the fire attack of the Submarine Shrine Boss.
+
+Icicle Sabel 4 (Gladiator)
+AT 15-20, AGI 20-30, Range 30, MP 100, Type Ice, BAT 4-8 (Slow 20%), Sells for $1000.
+Releases 100 long needles one by one which slows down enemies.
+
+Thunder Shot 4 (Sniper)
+AT 4-6 x3, AGI 30-40, Range 90, MP 30, Type Thunder, BAT 1-59, Sells for $1000.
+Shoots 3 arrows like the Flame Shot 4, but the arrows have increased speed, and creates a non-splash damage shock at full MP.
+
+Infector 4 (Magician)
+AT 0-0, AGI 120-135, Range 80, Type Poison, BAT 3-3 (1s) (Constant 30), Sells for $1000.
+Fires a harmless ball that can reflect off terrain and produces poison gases constantly. Effect lasts for 3s. The ball travels faster than the one from the Thunder Orb 6.
+
+Frostbite Staff 4 (Priest)
+AT 10-15, AGI 80-90, Range 70, Type Freeze, Freeze Time 0.6s, Sells for $1000.
+Creates a snowflake for each enemy which behaves like the snowflake attack from the Submarine Shrine Boss.
+
+Railgun 4 (Gunner)
+AT 12-18, AGI 160-180, Range 120, Type Fire (Burn 100%), $120 shooting cost, Sells for $1000.
+Shoots a long bullet at an insanely fast velocity that pierces both enemies and terrain. The bullet damages all enemy it touches each frame. Extremely effective at taking down groups of enemies that are lined up. Attack lasts for 20s, far longer than the time taken for it to leave the screen. Spinel is useless on this weapon as the burn rate is already 100%.
+
+Flame Chain 4 (Whipper)
+AT 4-16, AGI 15-20, Range 40, MP 200, Type Fire, BAT 4-8 x3 (Burn 8%), Sells for $1000. 
+Releases 3 blazes (at zero DEX) that deals splash damage and reflect off terrain. Blazes last for 6s. The attack resembles the fire attack from the Submarine Shrine Boss.
+
+Freeze Circle 4 (Angel)
+AT 6-7, AGI 20-30, Range 60, MP 150, Type Freeze, BAT 18-24 x4 (0.2s), Sells for $1000. 
+At magical activation releases 4 snowflakes that behaves like those from the Submarine Shrine Boss.
+
+Flame Dual Rapier 4 (Dual Swordsman)
+AT 10-16, AGI 22-28, Range 20, MP 90, Type Fire, BAT 4-6 (Burn 5%), Sells for $1000.
+Essentially the Dual Swords version of the Flame Sabel 4. Releases 45 heat gases at magical activation which deals splash damage and each gas lasts for 0.4s.
+
+Ice Mallet 4 (Hammerer)
+AT 75-100, AGI 80-90, Range 25, MP 40, Type Ice, BAT 24-36 x6 (Slow 30%), Knockback 25, Sells for $1000.
+At magical activation releases 6 snowflakes that behaves like those from the Submarine Shrine Boss except that it slows enemies instead of freezing them.

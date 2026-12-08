@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------- toolchain
+app/node_modules/
+app/.vite/
+app/*.local
+
+# Build output: produced by `npm run build`, never edited by hand.
+dist/
+
+# ------------------------------------------------------------------- backups
+# Full zip archive of mods/ kept on disk as a safety net. It duplicates the
+# tracked tree, so committing it would double the repo size for no gain.
+backup/
+
+# The Apache bundle shipped with the original mod pack. The app is served by
+# Vite in dev and any static host in production, so this is dead weight.
+mods/httpd-2.4.43-win64-VS16/
+
+# ------------------------------------------------------------ OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+mods/**/__MACOSX/
+mods/**/.DS_Store
+*.swp
+*~
+
+# Scratch space, kept on disk but not tracked.
+downloads/

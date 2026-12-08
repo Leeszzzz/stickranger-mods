@@ -1,0 +1,26 @@
+出于安全起见，游戏只能读取服务器的图片素材，所以你的浏览器无法读取本地data文件夹内的图片素材。
+
+现提供一种解决方法：使用apache软件
+（注：软件包名为 httpd-2.4.43-win64-VS16.zip 适用win系统64位，也可自行百度）
+
+1、解压apache，例如解压至e:/SR
+（注：路径别有中文）
+
+2、打开E:/SR/Apache24/Apache24/conf/httpd.conf
+(注：可以用记事本)
+第37行Define SRVROOT "c:/Apache24"
+路径改为"e:/SR/Apache24"
+然后保存退出
+
+3、打开E:/SR/Apache24/htdocs
+删去index.html
+解压mod合集到这里
+
+4、打开E:/SR/Apache24/bin/httpd.exe
+
+5、打开浏览器
+输入127.0.0.1即可
+
+
+
+PS:如上步骤不适用于SR Cavern Chronicles - Poisonshot这个版本mod，如果有哪位大佬研究出方法，请务必艾特我QAQ

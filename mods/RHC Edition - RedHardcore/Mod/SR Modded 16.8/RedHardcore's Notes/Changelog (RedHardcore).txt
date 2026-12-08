@@ -1,0 +1,150 @@
+v.4.0
+- Updated to V.3.6 with Ivan's New Class
+- Nerfed the Megahammer from 2700-3600 AT to 1500-2000 AT
+- Renumbered everything I made
+- Nerfed the Magic Amp's Card
+- Closing Street Fix (rooms 1, 4, and 6)
+- 1 New Stage
+- River 1 renamed to River 2 as an earlier stage takes the lower integer
+- Artillery weapons are now spelt correctly
+
+I was going to make placeholders for the heads and projectiles lists, but I didn't have time.
+
+v.3.2
+- 1 New Mega-Boss Stage (Comes after the All-Boss stage Cold Desert 4)
+- Gif optmization
+
+v.3.1.2
+- Moved everything again (less stressful this time) for 3.4
+- Made placeholders for future stages
+- Fixed Mushroom Kingdom Boss room
+
+v.3.1.1
+- Updated to 16.8 (stressfully had to redo/move things around)
+- Readded Custom Stones and added Sliders card to Shops.
+
+v.3.1
+- Edited the Green Boss Sixstar Eel
+- 1 New Stage
+- 1 Special Set of Weapons
+- 1 New Mountaintop Weapon
+- 2 New Closing Street Weapons
+- First Set of lv 9 weapons (still prototyped. new icons and further balancing coming soon, some aren't assigned to enemies yet) (the canon weapons are only at its 3rd set so far, so I can only make the first 3 sets (one is already made, the other 2 will come in 3.2)
+- Removed 2 unused Projectiles (Two and Three Dubarrow).
+- Modified 2 Projectiles (Arc and Mine [large]) to fit the 14 width limit.
+- Modified the Sparkle(?) projectile to the middle as the color template (what it originally was) has moved to a new location.
+- Readded the Mist effect for Graveyard Stages
+
+ Do note that some compos are still hidden until more stages are made.
+
+ When making projectiles, they cannot be larger than 14 width and 16 height.
+
+v.3.0.1
+
+- Quick fix on enemies without Satan Resistance
+- Comet fix
+
+==v.3.0==
+
+- Updated to 16.7 (had to move a bunch of stuff to the 16.7 version)
+- World Map Extended
+- Major Changes to the world map
+- Graveyard and Special Stages in the east repositioned into the new land
+- 5 new Compo Items (thanks Ivan for showing me)
+- 4 new Stages (including an all-boss stage)
+- 3 new series of weapons
+- 2 special weapon series
+- 1 new Closing Street weapon
+- 1 new Resort weapon
+- Upgraded compo items
+- Modified Pierce/Explosion/Reflection Card with ability to add LP for lv's 5 and up. They are not yet used (will be used when more stages are added)
+- Fixed the Long Ice Rod belonging to the wrong class
+- Majorly nerfed the Graveyard 2 boss
+- 4 new projectiles
+- Repositioned Hill Country 4
+- Removed the FAQ. I honestly don't even care anymore
+
+ Items description will be updated soon.
+
+Known Bug:
+- In the book, the Yellow Demon Eel's stats are all zero because of the Blue Cross Wheel's Secondary AT, and the boss has the stats of the Yellow Demon Eel.
+
+v.2.0.1
+
+- Updated the Stage Documents
+- Slightly nerfed/buffed a couple enemies
+- Closing Street fix
+- Balancing and other small changes
+
+==v.2.0 - The Fanon update!==
+
+- Over 100 New Heads! (taken from the Fan-Ball wiki)
+- New Projectiles (some taken from Fan-ball, some made by me)
+- Some Changes to the World Map
+- 2 new stages
+- 2 new series of weapons
+- 1 new Closing Street weapon
+- Minor Tweaks
+
+v.1.1
+
+- Updated to 16.5 (lv 7 medals)
+- Added one new stage (Seaside 5)
+- Added 1 Staff weapon and 1 Set of Gladiator Weapons (Laser Swords!)
+
+v.1.0.1
+
+- Added credits
+- Added an FAQ
+- Fixed the selling prices for the Knockback's Card.
+
+v.1.0
+
+Additions/Changes:
+
+- 12 New Resort Weapons
+- 30 New Obtainable Weapons
+- 11 New Component items (8 Cards, 3 Charms)
+- 13 New Stages (including 1 megaboss, 1 mountaintop like stage, and 2 hidden)
+- New Stages (some early and some late in the game) (including 1 megaboss, 1 mountaintop like stage, and 2 hidden)
+- New Heads
+ 
+ - Diamond (inverted) [id:22]
+ - Shield (inverted) [id:23]
+ - Mask (powdered) [id:24] {unused}
+ - Dimehead [id:25] {unused}
+ - Skull (inverted) [id:26] {unused}
+ - X (slim) [id:27]
+ - X (advanced) [id:28] - my favorite of the bunch
+ - Skull (gelled) [id:29] {unused}
+
+- New Attacks
+
+ - Three Arrow [id:26] - self explanitory
+ - Scratch [id:27]
+ - Scratch (inverted) [id:28]
+ - Comet [id:29] - originated from one of the pellets
+
+I also came up with names for the unused attacks
+
+ - id: 8 = Flake (sharded)
+ - id: 21 = Shuriken (later changed to Twister)
+ - id: 23 = Flattened Blaze
+ - id: 24 = Cracked Blaze
+ - id: 25 = Sparkle(?) - the only one i'm not really sure what to call
+
+- Increased the money cap from 9,999,999 to 999,999,999 (good for the feeling of progress and the possibility of more expensive items in the far future)
+- A few new landscapes and stills (also landscapes)
+
+x= v. number += integer change
+
+x.x.+: small update (no in-game additions)
+x.+.x: small update (in-game additions)
++.x.x: large update (brand new content not seen in previous versions followed by the usual additions)
+
+Credits:
+
+Ivan247 - for helping me out on figuring out things in the code and for fixing some issues.
+Eashy - for making converting easy.
+
+See head id's for head credits

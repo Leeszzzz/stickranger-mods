@@ -1,0 +1,110 @@
+Inferno A (IFA)
+Follows canonical Inferno 2. Book page costs $93000.
+
+Enemies:
+Green Big Roundhead Stickman
+LP 30000, AT 10-30, Min AGI 50, Expected AGI 53.98, Range 40, No strengths or weaknesses.
+LV 83, EXP 1000, Gold 800.
+Uses a close range two arrow attack. Aimed towards characters.
+
+Cyan Big Triangle Tree
+LP 20000, AT 10-20, Min AGI 50, Expected AGI 53.98, Range 150, No strengths or weaknesses.
+LV 83, EXP 1000, Gold 800.
+Uses a long range two arrow attack aimed towards characters. The two arrow will accelerate after it is produced.
+
+Red Big Demon Stickman
+LP 40000, AT 40-60, Min AGI 50, Expected AGI 53.98, Range 60, No strengths or weaknesses.
+LV 84, EXP 1000, Gold 800.
+Drops two arrow attacks like the Castle Boss. The width of the projectile is not as wide as those from the Castle boss, but still can be dangerous in groups.
+
+Blue Big Coconut Walker
+LP 40000, AT 40-50, Min AGI 50, Expected AGI 53.98, Range 300, No strengths or weaknesses.
+LV 84, EXP 1000, Gold 800.
+Fires a large ball towards characters. Its long range may make them a rather pesky enemy if several of them exist in the same screen.
+ 
+Grey Boss Triangle Walker (IFA)
+LP 250000, AT 5-10 x10, Min AGI 25, Expected AGI 43.34, Range 180.
+Strengths: Physical (AT -20), Fire (AT -10%), Thunder (AT -10%), Ice (AT & Time -10%), Poison (Time -10%), Freeze (Time -100%)
+LV 86, EXP 10000, Gold 10000.
+Fires 10 balls in a fan-shape like the Grey Boss Smiley Walker. However the spread is reduced, and the balls can both roll on the ground and have a bit homing range. Together with its rather low AGI it can be very dangerous for melee characters.
+
+IFA:1 has 10 Green Big Roundhead Stickmen and 1 Cyan Big Triangle Tree
+IFA:2 has 10 Green Big Roundhead Stickmen and 2 Cyan Big Triangle Trees
+IFA:3 has 8 Green Big Roundhead Stickmen, 3 Cyan Big Triangle Trees and 1 Red Big Demon Stickman
+IFA:4 has 5 Cyan Big Triangle Trees and 3 Red Big Demon Stickmen
+IFA:5 has 3 Cyan Big Triangle Trees and 5 Red Big Demon Stickmen
+IFA:6 has 25 Green Big Roundhead Stickmen
+IFA:7 has 8 Red Big Demon Stickmen and 1 Blue Big Coconut Walker
+IFA:8 has 5 Green Big Roundhead Stickmen, 8 Red Big Demon Stickmen and 2 Blue Big Coconut Walker
+IFA:9 has 4 Red Big Demon Stickmen and 6 Blue Big Coconut Walkers
+IFA:BOSS has 2 Red Big Demon Stickmen, 2 Blue Big Coconut Walker and 1 Grey Boss Trianglle Walker
+
+Grassland A (GLA)
+Follows canonical Castle Gate. Book page costs $91000.
+
+Enemies: 
+Grey Big Skull Snake
+LP 1500, AT 20-30, Min AGI 100, Expected AGI 108.86, Range 40.
+LV 18, EXP 500, Gold 100.
+Similar to the Green Boss Skull Snake, it uses a large one arrow melee attack.
+
+Grey Big X Walker
+LP 1200, AT 15-30, Min AGI 150, Expected AGI 158.86, Range 100.
+LV 18, EXP 500, Gold 100.
+Hurls a large ball towards characters in an arch.
+
+Grey Big Smiley Stickman
+LP 1500, AT 20-40, Min AGI 100, Expected AGI 108.86, Range 40.
+LV 19, EXP 500, Gold 100.
+Drops two arrow attacks like the Sub-Castle Boss.
+
+Grey Boss X Walker (GLA)
+LP 4500, AT 40-60, Min AGI 150, Expected AGI 158.86, Range 200. Residue AT 5-10 x4.
+Strengths: Freeze (Time -80%),
+LV 20, EXP 3000, Gold 1000.
+Shoots a huge ball in an arch that deals splash damage like those from the White Boss X Walker (HC1). When it hits characters or the terrain 4 smaller balls are produced which has a chance to further damage characters.
+
+GLA:1 has 3 Grey Big Skull Snakes
+GLA:2 has 3 Grey Big X Walkers
+GLA:3 has 3 Grey Big Smiley Stickmen
+GLA:4 has 2 Grey Big Skull Snakes, 2 Grey Big X Walkers and 2 Grey Big Smiley Stickmen
+GLA:5 has 3 Grey Big Skull Snakes, 3 Grey Big X Walkers and 3 Grey Big Smiley Stickmen
+GLA:BOSS has 1 Grey Big Skull Snake, 1 Grey Big X Walker, 1 Grey Big Smiley Stickman and 1 Grey Boss X Walker
+
+Desert A (DA)
+Follows canonical Desert 6. Book page costs $92000.
+
+Enemies:
+Orange Big Diamond Tree
+LP 7500, AT 1-2 (Fi), Min AGI 200, Expected AGI 200, Range 1000.
+Strengths: Fire (AT -25%)
+LV 48, EXP 3000, Gold 1000.
+Creates a full-screen attack that burns all characters every 4s. Attack lasts for 1s.
+
+Yellow Big Diamond Tree
+LP 7500, AT 1-7 (Th), Min AGI 200, Expected AGI 200, Range 1000.
+Strengths: Thunder (AT -25%)
+LV 48, EXP 3000, Gold 1000.
+Creates a full-screen attack that deals thunder damage all characters every 4s.
+
+Blue Big Diamond Tree
+LP 7500, AT 2-4 (Ic, Slow 20%), Min AGI 200, Expected AGI 200, Range 1000.
+Strengths: Ice (AT & Slow Time -25%), Freeze (Time -25%)
+LV 48, EXP 3000, Gold 1000.
+Creates a full-screen attack that slows all characters every 4s.
+
+Green Boss Diamond Tree
+LP 20000, AT 1-1 (Po, 0.6s -> Total 30), Min AGI 200, Expected AGI 200, Range 1000.
+Strengths: Poison (Time -25%), Freeze (Time -90%)
+LV 50, EXP 3000, Gold 1000.
+Creates a full-screen attack that poisons all characters every 4s.
+
+DA:1 has 2 Orange Big Diamond Trees
+DA:2 has 2 Yellow Big Diamond Trees
+DA:3 has 2 Blue Big Diamond Trees
+DA:4 has 1 Orange Big Diamond Tree and 1 Yellow Big Diamond Tree
+DA:5 has 1 Orange Big Diamond Tree and 1 Blue Big Diamond Tree
+DA:6 has 1 Yellow Big Diamond Tree and 1 Blue Big Diamond Tree
+DA:7 has 1 Orange Big Diamond Tree, 1 Yellow Big Diamond Tree and 1 Blue Big Diamond Tree
+DA:8 has 2 Orange Big Diamond Trees, 2 Yellow Big Diamond Trees and 2 Blue Big Diamond Trees
+DA:BOSS has 1 Orange Big Diamond Trees, 1 Yellow Big Diamond Trees, 1 Blue Big Diamond Trees and 1 Green Boss Diamond Tree

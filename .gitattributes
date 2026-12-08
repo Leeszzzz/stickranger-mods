@@ -1,0 +1,27 @@
+# Text normalisation. Git evaluates these in order and the LAST matching rule
+# wins, so the catch-all for mods/ has to come at the bottom.
+
+# Binary asset types: never diff, never normalise.
+*.gif   binary
+*.png   binary
+*.jpg   binary
+*.mp3   binary
+*.ogg   binary
+*.wav   binary
+*.zip   binary
+*.class binary
+*.bps   binary
+
+# Local tooling: we own this source, normalise to LF.
+*.js    text eol=lf
+*.vue   text eol=lf
+*.css   text eol=lf
+*.md    text eol=lf
+*.py    text eol=lf
+*.json  text eol=lf
+*.html  text eol=lf
+
+# Mod game files must stay byte-identical: they are minified third-party builds
+# whose data tables and save formats depend on exact content. Coming last, this
+# overrides every rule above for anything under mods/.
+mods/** -text

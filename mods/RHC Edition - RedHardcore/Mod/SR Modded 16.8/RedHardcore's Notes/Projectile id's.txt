@@ -1,0 +1,54 @@
+
+Here are the id's of both canon and fanon projectiles.
+
+0: none
+1: Two Arrow
+2: Ball
+3: Arrow
+4: One Arrow
+5: Flame
+6: Cloud
+7: Flake
+8: Flake (sharp)
+9: Needle
+10: Thunder
+11: Wave
+12: Pellet
+13: Small pellet
+14: Shock
+15: Mine
+16: Bolt
+17: Bullet
+18: Laser
+19: Spike
+20: Spark
+21: Twister
+22: Blaze
+23: Flattened Blaze
+24: Cracked Blaze
+25: Sparkle(?)
+26: Three Arrow
+27: Scratch
+28: Scratch (inverted)
+29: Comet
+30: Arc
+31: Shuriken
+32: Half Shuriken
+33: Pin
+34: Drop
+35: Four Arrow
+36: Tomb (small)
+37: Tomb (large)
+38: Pearl
+39: Mine (large)
+40: Mini Spark
+41: Ray (squiggle)
+42: Laser (thin)
+43: Beam
+44: Beam (thin)
+45: Ring
+46: DualSpike
+47: TriSpike
+48: Bineedle
+49: Dynamic Flame
+50: Color Template

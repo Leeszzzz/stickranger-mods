@@ -1,0 +1,820 @@
+
+The id's are not beside the names because you can easily find them at the top of the source.
+
+====Resort Weapons====
+
+Note: Only listing the ones that are already added to the game
+
+If the weapon does not have cost info, then the cost is 8500/85000$ for 1/2 compo slots.
+
+==Boxer==
+
+Wooden Glove 5
+
+AT: 1-1
+AGI: 5-10
+Range: 15
+Type: Physical
+MP: 200
+Bonus AT: 4-4
+MP Shape: Arrow
+Note: The only wooden weapon that does not have an improved range.
+
+Trail Glove 5
+
+AT: 9-18
+AGI: 15-30
+Range: 15
+Type: Fire (10s)
+Parameter:  10
+MP: 200
+Bonus AT: 3-9 
+Note: Barely tested this weapon. Suppose to be similar to the bunsen sword.
+
+==Gladiator==
+
+Bunsen Sword 5
+
+AT: 20-20
+AGI: 20-30
+Range: 30
+Type: Fire
+Parameter: 20
+MP: 100
+Bonus AT: 1-3
+Note: Releases long lasting low burn rate flames that gradually pile up doing more damage.
+
+Subzero Sword 5
+
+AT: 20-20
+AGI: 20-30
+Range: 30
+Type: Ice (slow 10%)
+MP: 250
+Bonus AT: 6-6
+MP Projectile Count: 60
+Note: An Ice Version of the Lightsabers.
+
+Frostbite Sword 5
+
+AT: 20-20
+AGI: 20-30
+Range: 30
+Type: Freeze (1 frame)
+MP: 350
+MP Projectile Count: 50
+Bonus AT: 3-3
+Cost (1 c/s): 25000
+Cost (2 c/s): 250000
+Note: Costs more than the rest of the resort weapons. An Freeze Version of the Lightsabers.
+
+Nuke Sword 5
+
+AT: 20-20
+AGI: 20-30
+Range: 30
+Type: Fire
+MP: 500
+Bonus AT: 10-20
+MP Projectile Count: 20
+Cost (1 c/s): 15000
+Cost (2 c/s): 150000
+Note: Costs more than many resort weapons. Releases mines in a lightsaber fashion that fall and bounce on the ground, then exploding.
+Recommendations: Flare's Card
+
+==Sniper==
+
+Wooden Arrow 5
+
+AT: 1-1
+AGI: 30-40
+Range: 240
+Type: Physical 
+MP: 100
+Bonus AT: 10-10
+MP Projectile Count: 3
+Note: Shoots low arrows in a higher arc with higher range and bounce off terrain. Additionally, 3 large Shrikens are created upon full MP dealing splash damage.
+Authors Note: The bonus attack was added to make it so the weapon isn't completely useless.
+
+Atomic Shot 5
+
+AT: 8-12
+AGI: 30-40
+Range: 120
+Type: Fire
+Parameter: 120
+MP: 150
+Bonus AT: 16-22
+MP Projectile Count: 6
+Note: Shoots an accelerating arrow that creates 6 white bouncing blazes upon full MP. A Garnet is useless as the blazes would be travelling too fast due to their acceleration.
+
+Quint Strike 5
+
+AT: 4-6
+AGI: 30-40
+Range: 150
+Type: Physical
+Projectiles: 5
+Note: An upgraded Quint Shot 3 where the arrows are shot closer together.
+
+==Magician==
+
+None yet
+
+==Priest==
+
+Shard Staff 5
+
+AT: 1-1
+AGI: 30-40
+Range: 70
+Type: Freeze (0.1s)
+Bonus AT: 0-1
+Bonus Residue Count: 2
+Note: A fusion of the Staff of Freeze and the Staff of Light. Releases a modified flattened blaze the shape of a needle alongside with 2 sparkles(?) that come out of nowhere raining down on the enemies. One of the few weapons with the possibility of no damage.
+
+==Gunner==
+
+Rubber Shotgun 5
+
+AT: 6-9
+AGI: 80-90
+Range: 70
+Type: Physical
+Projectile Count: 7
+$$: 40
+Bonus AT: 3-5
+Note: Shoots 7 slower and longer lasting Pellets that spawn 1 mine residue upon impact causing splash damage.
+
+Zapper 5
+
+AT: 16-24
+AGI: 20-30
+Range: 80
+Homing Range: 100
+Type: Fire
+Parameter: 50
+$$: 45
+Note: Shoots small blue shrikens that home enemies. Can be considered a fusion of the Laser Beam Gun 4 and the Homing Laser Beam 4.
+
+==Whipper==
+
+None Yet
+
+==Angel==
+
+None Yet
+
+====Non-Resort Weapons====
+
+For some weird reason, I'm really addicted to making Bows and Guns, but i'll make some for the other classes as well eventually.
+Uncommon weapons have a 1.5x Buy/Sell multiplier and rare weapons have a 2x Buy/Sell multiplier.
+Uncommon weapons have 1/4th the drop rate of normal weapons whereas rare weapons have a 1/6th the drop rate.
+If these weapons are too hard to get, use Bronze Medals.
+Uncommon and rare weapons are no different in power (hopefully) than normal weapons. Weapons that are not normally seen within the game are considered uncommon or rare.
+Not all weapons have notes.
+
+==Gloves==
+
+None Yet
+
+==Swords==
+
+None Yet
+
+==Bows==
+
+Bowify 2
+
+AT: 8-12
+AGI: 45-60
+Range: 60
+Type: Physical
+Residue Count: Constant 25
+MP: 40
+Bonus AT: 8-12
+Dropped By: Purple Big Demon Stickman
+Cost: 3000
+Sell: 375
+Rarity: Rare
+Note: The only bowify without anything special about it.
+
+Iron Bowify 4
+
+AT: 16-24
+AGI: 45-60
+Range: 60
+Type: Physical
+MP: 70
+Bonus AT: 12-18
+Residue Count: Constant 30
+Dropped By: White Skull Bat
+Cost: 9750
+Sell: 1218
+Rarity: Rare
+Note: The trails have bouncing capabilities
+
+Steel Bowify 6
+
+AT: 48-72
+AGI: 45-60
+Range: 60
+Type: Physical
+MP: 90
+Bonus AT: 24-36
+Residue Count: Constant 35
+Dropped By: Grey Boss Demon Stickman
+Cost: 16500
+Sell: 2062
+Rarity: Rare
+Note: The trails have sliding capabilities.
+
+Golden Bowify 8
+
+AT: 144-226
+AGI: 45-60
+Range: 60
+Type: Physical
+MP: 110
+Bonus AT: 72-108
+Residue Count: Constant 40
+Dropped By: Yellow Shield (inverted) Bat
+Cost: 33000
+Sell: 4125
+Rarity: Rare
+Note: The main arrow pierces terrain while the trails have sliding capabilities and acceleration.
+
+Golden Arrow 7
+
+AT: 768-1152
+AGI: 30-40
+Range: 90
+Type: Physical
+Dropped By: Yellow Coconut Spider
+Cost: 18000
+Sell: 2250
+Rarity: Common
+Note: Unlike most arrows, Golden Arrows have sliding capabilities.
+
+Quad Golden Arrow 8
+
+AT: 192-288
+AGI: 30-40
+Range: 90
+Type: Physical
+Projectile Count: 4
+Dropped By: Yellow Castle Wheel
+Cost: 22000
+Sell: 2750
+Rarity: Common
+Note: Unlike most arrows, Golden Arrows have sliding capabilities.
+
+Quindecuple Arrow 8
+
+AT: 84-126
+AGI: 45-60
+Range: 90
+Type: Physical
+Projectile Count: 15
+Dropped By: White Demon Wheel
+Cost: 26000
+Sell: 3250
+Rarity: Common
+Note: Unlike most arrows, Golden Arrows have sliding capabilities.
+
+Quint Pierce Arrow 7
+
+AT: 
+AGI: 30-40
+Range: 
+Type: Physical
+Projectile Count: 5
+Dropped By: Grey Boss Box Stickman
+Cost: 17000
+Sell: 2125
+Rarity: Common
+Note: An upgraded Pierce Arrow 5
+
+Asura Arrow 8
+
+AT: 1-9999
+AGI: 60-80
+Range: 90
+Type: Thunder
+Dropped By: Grey Boss Box Eel
+Cost: N/A
+Sell: 18750
+Rarity: Common (because it follows the Indra Arrow)
+Note: An upgraded Indra Arrow
+
+Artillary Arrow 6
+
+AT: 8-12
+AGI: 110-145
+Range: 110
+Type: Physical
+Projectile Count: 20
+Dropped By: White Roundhead (inverted) Walker
+Cost: 18000
+Sell: 2250
+Rarity: Uncommon
+Note: Shoots 20 arrows in a similar fashion to Triple Iron Arrow 3
+
+Heavy Artillary Arrow 8
+
+AT: 36-54
+AGI: 110-145
+Range: 110
+Type: Physical
+Projectile Count: 30
+Dropped By: Orange X Walker
+Cost: 36000
+Sell: 4500
+Rarity: Uncommon
+Note: An upgraded Artillary Arrow 6. Unlike most arrows, this weapon has sliding capabilities.
+
+Rusted Cannon Bow 6
+
+AT: 8-12
+AGI: 160-180
+Range: 140
+Type: Physical
+Projectile Count: 30
+Dropped By: Grey Boss Box Snake
+Cost: 26000
+Sell: 3250
+Rarity: Rare
+Note: Shoots 30 dark arrows in a high arc
+
+Cannon Bow 8
+
+AT: 36-54
+AGI: 160-180
+Range: 140
+Type: Physical
+Projectile Count: 50
+Dropped By: Blue X (advanced) Walker
+Cost: 52000
+Sell: 6500
+Rarity: Rare
+Note: An upgraded Rusted Cannon Bow. This bow lacks the sliding capability of many lv8 bows.
+
+==Orbs==
+
+Artillary 6
+
+AT: 30-50
+AGI: 120-135
+Range: 90
+Type: Physical
+Projectile Count: 20
+Dropped by: White Roundhead Walker
+Cost: 24000
+Sell: 3000
+Rarity: Rare
+Note: An upgraded Physical version of Thunderstorm 2.
+
+Heavy Artillary 8
+
+AT: 50-80
+AGI: 120-135
+Range: 90
+Type: Physical
+Projectile Count: 30
+Dropped by: Orange X Walker
+Cost: 48000
+Sell: 6000
+Rarity: Rare
+Note: 
+
+Spike 2
+
+AT: 4-8
+AGI: 120-135
+Range: 70
+Type: Physical
+Projectile Count: 8
+Dropped by: White Skull Stickman (CG)
+Cost: 3000
+Sell: 375
+Rarity: Uncommon
+Note: A fusion of Thunder 1 and Needle Glove 2.
+
+Spikestorm 4
+
+AT: 6-10
+AGI: 120-135
+Range: 70
+Type: Physical
+Projectile Count: 12
+Dropped by: Tan Box Spider
+Cost: 9750
+Sell: 1218
+Rarity: Uncommon
+Note: 
+
+Spike Orb 6
+
+AT: 24-36
+AGI: 120-135
+Range: 70
+Type: Physical
+Projectile Count: 16
+Dropped by: White Shield Snake
+Cost: 16500
+Sell: 2062
+Rarity: Uncommon
+Note: 
+
+Spike Hell 8
+
+AT: 42-64
+AGI: 70
+Range: 120-135
+Type: Physical
+Projectile Count: 24
+Dropped by: Red Shield Zombie
+Cost: 33000
+Sell: 4125
+Rarity: Uncommon
+Note: 
+
+Poison 2
+
+AT: 0-0
+AGI: 120-135
+Range: 80
+Type: Poison (1s)
+Residue Count: 4
+Bonus AT: 1-1
+Dropped by: Purple Boss Cap Mushroom
+Cost: 2500
+Sell: 312
+Rarity: Common
+Note: The Volcano 2, but replaced with Poison.
+
+Hell's Pathogen 8
+
+AT: 0-0
+AGI: 120-135
+Range: 80
+Type: Poison
+Residue Count: Constant 35
+Dropped by: Green Big Cap Mushroom
+Bonus AT: 8-8
+Cost: 36000
+Sell: 4500
+Rarity: Uncommon
+Note: Stolen from the infector 4.
+
+==Priests==
+
+Long Golden Rod (will most likely become canon under a different name in the future)
+
+AT: 20-25
+AGI: 80-90
+Range: 190
+Type: Physical
+Dropped by: Yellow Triangle Stickman
+Cost: 20000
+Sell: 2500
+Rarity: Common
+Note: 
+
+Artillary Staff
+
+AT: 20-30
+AGI: 80-90
+Range: 70
+Type: Physical
+Dropped by: White Roundhead Walker
+Cost: 26000
+Sell: 3250
+Rarity: Rare
+Note: Similar to the Lightning Staff 2
+
+Artillary Rod
+
+AT: 60-100
+AGI: 80-90
+Range: 70
+Type: Physical
+Dropped by: Orange X Walker
+Cost: 52000
+Sell: 6500
+Rarity: Rare
+Note: 
+
+Charge Staff 6
+
+AT: 0-0
+AGI: 80-90
+Range: 70
+Type: Fire
+Parameter: 20
+Residue Count: Constant 5
+Bonus AT: 10-15
+Dropped by:  Orange Roundhead Stickman (F5)
+Cost: 18000
+Sell: 2250
+Rarity: Uncommon
+Note: Similar to the Charge Ring 2
+
+Charge Rod 8
+
+AT: 0-0
+AGI: 80-90
+Range: 70
+Type: Fire
+Parameter: 30
+Residue Count: Constant 8
+Bonus AT: 15-20
+Dropped by: Red Diamond (inverted) Snake
+Cost: 36000
+Sell: 4500
+Rarity: Uncommon
+Note: 
+
+Thunder Charge Staff 6
+
+AT: 0-0
+AGI: 80-90
+Range: 70
+Type: Thunder
+Residue Count: Constant 8
+Bonus AT: 1-14
+Dropped by: Yellow Roundhead Stickman (F5)
+Cost: 19500
+Sell: 2437
+Rarity: Uncommon
+Note: Similar to the Charge Circle 4
+
+Thunder Charge Rod 8
+
+AT: 0-0
+AGI: 80-90
+Range: 70
+Type: Thunder
+Residue Count: Constant 12
+Bonus AT: 1-39
+Dropped by: Yellow Shield (inverted) Bat
+Cost: 39000
+Sell: 4875
+Rarity: Uncommon
+Note: 
+
+==Guns==
+
+Note: The special version of its affiliate always costs more to use.
+
+Poison Grenade 2
+
+AT: 4-6
+AGI: 70-80
+Range: 60
+Type: Poison (0.7s)
+$$: 30
+Bonus AT: 1-2
+Dropped by: Purple Boss Cap Mushroom
+Cost: 2250
+Sell: 281
+Rarity: Uncommon
+Note: The Grenade replaced with Poison.
+
+Poison Grenade Launcher 4 (shortened to "Poison GL 4")
+
+AT: 6-12
+AGI: 70-80
+Range: 60
+Type: Poison (0.9s)
+Residue Count: 6
+$$: 45
+Bonus AT: 3-4
+Dropped by: Green Gel Wheel
+Cost: 9000
+Sell: 1125
+Rarity: Uncommon
+Note: An upgraded Poison Grenade 2 that releases more clouds giving the potential to poison more enemies.
+
+Poison M9 Grenade 6
+
+AT: 9-24
+AGI: 70-80
+Range: 60
+Type: Poison (1.1s)
+Residue Count: 9
+$$: 60
+Bonus AT: 5-6
+Dropped by: Yellow Boss Gel Tree
+Cost: 15000
+Sell: 1875
+Rarity: Uncommon
+Note: 
+
+Poison Power Grenade 8 (shortened to "Poison PG 8")
+
+AT: 13-40
+AGI: 70-80
+Range: 60
+Type: Poison (1.3s)
+$$: 80
+Bonus AT: 7-9
+Dropped by: Green Coconut Bat
+Cost: 30000
+Sell: 3750
+Rarity: Uncommon
+Note: The additional clouds have been replaced with a larger splash cloud.
+
+Freeze Laser 2
+
+AT: 8-12
+AGI: 50-60
+Range: 50
+Type: Freeze (0.1s)
+$$: 30
+Dropped by: White Smiley Walker (CV1)
+Cost: 6000
+Sell: 750
+Rarity: Rare
+Note: The Laser Gun 2 replaced with the Freeze Effect. A Diamond, good DEX, and a Quick's Card is recommended.
+
+Freeze Laser Beam 4
+
+AT: 16-24
+AGI: 50-60
+Range: 50
+Type: Freeze (0.14s) (7 frames)
+$$: 50
+Dropped by: White Box Eel
+Cost: 15000
+Sell: 1875
+Rarity: Rare
+Note: 
+
+Power Freeze Laser 6
+
+AT: 24-36
+AGI: 50-60
+Range: 50
+Type: Freeze (0.18s) (9 frames)
+$$: 65
+Dropped by: Pink Boss Roundhead Tree
+Cost: 26000
+Sell: 3250
+Rarity: Rare
+Note: 
+
+Arctic Shock Laser 8
+
+AT: 48-72
+AGI: 50-60
+Range: 50
+Type: Freeze (0.16s) (8 frames)
+$$: 100
+Dropped by: White Boss Cap Mushroom
+Cost: 52000
+Sell: 6500
+Rarity: Rare
+Note: Unlike its weaker counterparts this weapon has splash damage.
+
+Ice Shotgun 1
+
+AT: 4-8
+AGI: 80-90
+Range: 50
+Type: Ice (slow 10%)
+Projectile Count: 4
+$$: 20
+Dropped by: Pink Skull Snake
+Cost: 1150
+Sell: 143
+Rarity: Uncommon
+Note: An ice version of the Shotgun 1.
+
+Ice Remington 3
+
+AT: 8-12
+AGI: 80-90
+Range: 50
+Type: Ice (slow 15%)
+Projectile Count: 5
+$$: 40
+Dropped by: Blue Roundhead Fish
+Cost: 7500
+Sell: 937
+Rarity: Uncommon
+Note: 
+
+Ice Scatter 5
+
+AT: 24-32
+AGI: 80-90
+Range: 50
+Type: Ice (slow 20%)
+Projectile Count: 6
+$$: 60
+Dropped by: Pink Gel Free (SF3)
+Cost: 13500
+Sell: 1687
+Rarity: Uncommon
+Note: 
+
+Triple Ice Shotgun 7 (shortened to "Tri Ice Shotgun 7")
+
+AT: 32-48
+AGI: 80-90
+Range: 50
+Type: Ice (slow 25%)
+Projectile Count: 12
+$$: 75
+Dropped by: Blue Coconut Spider
+Cost: 25500
+Sell: 3187
+Rarity: Uncommon
+Note: 
+
+====Component Items====
+
+These are all upgrades of existing Compo items that I do not believe will have higher levels of themselves. I do not know (yet) how to create them myself.
+
+Heal's Card
+
+Lv: 3
+Effect: Heal to attack each +3
+Dropped By: White Boss Shield Zombie
+Buy: -
+Sell: 9000
+
+Vampire's Card
+
+Lv: 7
+Effect: 7% LP recovery per damage
+Dropped By: Bloodcage Boss
+Buy: -
+Sell: 3500
+
+Ice Charm
+
+Lv: 5
+Effect: 97% Ice invalid
+Dropped By: White Cap Dragon
+Buy: -
+Sell: 1250
+
+Poison Charm 
+
+Lv: 5
+Effect: 97% Poison invalid
+Dropped By: Green Big Cap Mushroom
+Buy: -
+Sell: 1250
+
+Freeze Charm
+
+Lv: 5
+Effect: 97% Freeze invalid
+Dropped By: White Boss Cap Mushroom
+Buy: -
+Sell: 1250
+
+Quick's Card
+
+Lv: 6
+Effect: -55% Limit AGI
+Dropped By: Yellow Boss Coconut Walker
+Buy: -
+Sell: 3000
+
+Lv: 7
+Effect: -60% Limit AGI
+Dropped By: Yellow Boss Triangle Snake
+Buy: -
+Sell: 3500
+
+Big Card
+
+Lv: 6
+Effect: +400% Attack Range
+Dropped By: Yellow boss Coconut Walker
+Buy: -
+Sell: 3000
+
+Lv: 7
+Effect: +500% Attack Range
+Dropped By: White Boss Cap Mushroom
+Buy: -
+Sell: 3500
+
+Knockback's Card
+
+Lv: 6
+Effect: 50% chance knockback 90
+Dropped By: Green Boss Coconut Spider
+Buy: -
+Sell: 3000
+
+Lv: 7
+Effect: 50% chance knockback 120
+Dropped By: Red Boss Roundhead Copter
+Buy: -
+Sell: 3000

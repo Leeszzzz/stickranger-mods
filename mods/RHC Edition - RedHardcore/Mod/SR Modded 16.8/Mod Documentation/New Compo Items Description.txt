@@ -1,0 +1,92 @@
+Exchangers: New Compo Item set which increases one of STR, DEX or MAG at the expense of the other 2. 
+Restrictions: None.
+LV1-5 Buyable for $1000xLV (LV2-5 only available at Island), sells for $200xLV.
+STR Exchanger Y (LV Y): STR +10xY, DEX MAG -5xY
+DEX Exchanger Y (LV Y): DEX +10xY, STR MAG -5xY
+MAG Exchanger Y (LV Y): MAG +10xY, sTR DEX -5xY
+Y can be any integer from 1-6.
+
+Distributors: The exact opposites of Exchangers, even maintaining the same icon and grouped with the Exchangers in the same section in Compo Shops. Reduces 1 of STR, DEX or MAG and increases the other 2. A Distributor of one stat cannot be used with an Exchanger of the same stat.
+Restrictions: None.
+LV1-5 Buyable for $1000xLV (LV2-5 only available at Island), sells for $200xLV.
+STR Distributor Y (LV Y): STR -10xY, DEX MAG +5xY
+DEX Distributor Y (LV Y): DEX -10xY, STR MAG +5xY
+MAG Distributor Y (LV Y): MAG -10xY, sTR DEX +5xY
+Y can be any integer from 1-6.
+
+Souls: New Compo Item set which gives characters a chance of creating bonus attacks when attacking. 10% for Gloves and Dual Swords. 20% for Swords and Whips, and 40% for hammers. Only one Soul allowed per weapon.
+Restrictions: Gloves, Swords, Whips, Dual Swords, Hammers. 
+Buyable for $4000xLV (LV2-5 only available at Island) and sells for $500xLV.
+
+Fire Souls:
+LV1 (Blaze): 2 Fire falls from the sky to the ground. AT 4-5 and the fire lasts for 2s.
+LV2 (Atomic Ray): 3 Lasers like those from the Fire Spirit 4 is spawned. AT 10-10 but has reduced burn rate making it difficult to deal damage to the same enemy multiple times due to its constant movement.
+LV3 (Meteor): Spawns a Fire type version of the Ice Meteor. The meteor has AT 8-8 and pierces through enemies. When it hits the ground 8 fire of AT 6-8 is spawned. Fire lasts for 1.2s.
+LV4 (Flame Trail): Spawns a large ball which constantly produces heat clouds like the Charge Ring 2. Heat clouds have AT of 6-8. Effect lasts for 3s and each cloud lasts for 1s. 
+LV5 (Flame Wall): Drops a harmless pellet that burst into 30 blaze attacks up the sky. AT 8-12, each blaze lasts for 2s.
+LV6 (Ultra Burn): Spawns a large homing blaze attack that deals splash damage at an extreme rate. AT 10-15, the blaze lasts for 2s.
+
+Thunder Souls:
+LV1 (Lightning): Spawns a thunder of AT 1-22.
+LV2 (Great Shock): Spawns a large shock attack which deals splash damage. AT 1-33.
+LV3 (Beam Strike): Spawns 10 lasers like those from the Thunder Chain 3. AT 1-44.
+LV4 (Thunder Spike): Spawns 9 spikes like those from the Yellow Big Coconut Snake. AT 1-88.
+LV5 (Thunder Cloud): Spawns a cloud that drops thunderbolts like the Charge Circle 4. AT 1-88.
+LV6 (Big Thunderstorm): Spawns 9 huge thunderbolts in the same fashion as the Thunder Storm orb. Thunderbolts deal splash damage. AT 1-222.
+
+Ice Souls:
+LV1 (Snowflake): Spawns a snowflake flying towards an enemy. AT 6-12, Slow 40%.
+LV2 (Blizzard): Spawns 8 bolts in the same fashion as the Blizzard orb. AT 6-12, Slow 30%.
+LV3 (Big Icicle): Spawns a big icicle like how the Thunder Spirit 3 summons a thunderbolt. Deals splash damage. AT 18-24, Slow 20%.
+LV4 (Icicle Barrage): Spawns 10 needles in the same fashion as the Thunder orb. AT 24-36, Slow 30%.
+LV5 (Ultra Slow): Spawns 3 snowflakes in the same fashion as the Blizzard orb. AT 100-150, Slow 60%.
+LV6 (Ice Mist): Drops a harmless pellet which burst into 8 cloud attacks that does splash damage and slows. AT 64-96, Slow 30%.
+
+Dusts: New Compo Item set based on HankGuideDude's idea on FB Wiki. Equipping a Dust allows characters to constantly produce attacks at a constant rate. I have tweaked some parameters of the compo family for game balancing. Only one Dust allowed per weapon. 
+Restrictions: 
+Buyable for $2000xLV, sells for $250xLV. Currently only LV1 is available.
+Crimson Dust: Emits Fire attacks
+LV1: A mine with AT 2-3 which lasts for 0.6s per 40 frames.
+Jonquil Dust: Emits Thunder attacks
+LV1: A thunderbolt with AT 1-9 per 30 frames.
+Chartreuse Dust: Emits Poison attacks
+LV1: A poison cloud with AT 1-1 and Poison Time 0.2s per 70 frames.
+Mint Dust: Emits Freeze attacks
+LV1: A spear attack with AT 2-3 and Freeze Time 0.1s per 50 frames.
+Cobalt Dust: Emits Ice attacks
+LV1: A needle with AT 4-6 and 10% Slow effect per 60 frames.
+Ghost Dust: Emits Physical attacks
+LV1: A wave attack with AT 4-8 per 40 frames.
+
+Spinel: New Jewel which increases the burn rate of fire attacks. LV 1-5 buyable for $2000xLV (LV2-5 only available at Island)
+Restrictions: Weapons of type Fire.
+Spinel Y (LV Y): (15xY)% Higher Fire Burn Rate
+Y can be any integer from 1-6.
+Increases the chance for fire attacks to deal damage each frame, or more commonly known as the burn rate. Equipping Spinels on explosion based weapons have no effect.
+
+Flare's Card: New card which increases the amount of residue attacks.
+Restrictions: Weapons with magical attacks that produces more than 1 residue or produces residues at a rate, Swords, Dual Swords and Hammers which releases magical attacks one by one/set by set.
+LV1-5 Buyable for $4000xLV (LV2-5 only available at Island), sells for $500xLV.
+Flare's Card Y (LV Y): +(20xY)% Residue Count/Production
+Y can be any integer from 1-6.
+Equipping a high LV Flare's Card on certain weapons will also increase the spread of the residues. The list includes Ice Meteor 4, Volcano 2, Super Volcano 4, Time Explosion 5 and Napalm Bomb 6 (and maybe more). Equipping a high LV Flare's Card on Ice Meteor 4 may be counterproductive as the great spread of projectiles makes it much easier to miss due the the limited lifespan of residues and reduced accuracy. However doing so on Super Volcano 4 gives a potential for the flames to hit even flying enemies.
+
+Expansion's Card: New card which increases the size of projectiles, both in terms of the visible size and the hitbox size.
+Restrictions: Weapons which creates projectiles.
+LV1-5 Buyable for $4000xLV (LV2-5 only available at Island), sells for $500xLV.
+Flare's Card Y (LV Y): +(20xY)% Projectile and Hitbox Size
+Y can be any integer from 1-6.
+Makes all projectiles, including residual attacks larger. Can be an effectile boost to weapons that deals splash damage or weapons that creates projectiles with low hit rates.
+
+Magic Amp's Card: New Card which gives a massive boost to the AT of Magical attacks at the expense of increased MP requirement.
+Restrictions: Weapons which have MP-based magical attacks.
+Sells for $625xLV. Only even LVs are available.
+Magic Amp's Card 2: +100% MP, +200% Bonus AT
+Magic Amp's Card 4: +200% MP, +400% Bonus AT
+Magic Amp's Card 6: +300% MP, +600% Bonus AT
+Highly useful on eligible characters having high MAG wielding weapons which have a relatively low MP cost.
+
+Satan's Card: The card that has been hidden within the old SR versions is now alive! Has the power to insta-kill any non-boss enemies. Incompatible with Souls. Sells for $5000.
+Restrictions: Gloves, Swords, Whips, Dual Swords, Hammers. 
+Satan's Card 6: 1%/2%/4% chance Instant Death
+1% chance for Gloves and Dual Swords. 2% chance for Swords and Whips. 4% chance for Hammers. This card makes characters able to instantly kill any non-boss enemy with a low chance. When the effect is triggered a large red swirl appears which deals 999999 damage to the enemy. All bosses are immune to this attack and will only take 1 damage.

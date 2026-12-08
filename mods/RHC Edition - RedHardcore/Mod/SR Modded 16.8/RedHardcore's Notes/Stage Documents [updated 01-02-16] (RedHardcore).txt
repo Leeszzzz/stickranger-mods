@@ -1,0 +1,1545 @@
+Please Note: There might be a chance that a small piece of information is wrong, or I changed something here, and did not change it on the base file. I did my best converting it to here.
+
+The easier maps might not have notes as I didn't test them with lower end teams.
+
+Arranged based on difficulty.
+
+====...====
+
+Enemies:
+Room,351,352
+1: 10,0
+2: 25,0
+B: 50,1
+T: 85,1
+
+White Smiley Snake (id: 351)
+
+LV: 14
+LP: 1000
+AT: 1-1
+AGI min: 10
+AGI consistency: 100
+Range: 25
+Type: Physical
+exp: 100
+gold: 1
+Drops: none yet
+Shape: Two Arrow
+Resistant to Satan: No
+Note: 
+
+White Boss Smiley Snake (id: 352)
+
+LV: 14
+LP: 1000
+AT: 1-1
+AGI min: 10
+AGI consistency: 100
+Range: 300
+Type: Physical
+exp: 1000
+gold: 10
+Drops: none yet
+Shape: Two Arrow
+Resistant to Satan: No
+Note: 
+
+====Hill Country 4:====
+
+Enemies:
+Room,360,361,362,363
+1: 10,6,0,0
+2: 8,7,3,0
+3: 15,8,4,0
+4: 0,15,2,0
+5: 25,0,0,0
+6: 5,5,8,0
+B: 0,4,0,1
+T: 63,45,17,1
+
+Yellow Smiley Walker (id: 360)
+
+LV: 13
+LP: 180
+AT: 5-12
+AGI min: 50
+AGI consistency: 20
+Range: 30
+Type: Physical
+exp: 100
+gold: 45
+Drops: none yet
+Shape: Three Arrow
+Resistant to Satan: No
+Note: An amped Green Smiley Walker (HC1).
+
+Blue X Snake (id: 361)
+
+LV: 14
+LP: 220
+AT: 8-16
+AGI min: 40
+AGI consistency: 15
+Range: 200
+Type: Physical
+exp: 100
+gold: 50
+Drops: none yet
+Shape: Ball
+Resistant to Satan: No
+Note: 
+
+Blue Skull Copter (id: 362)
+
+LV: 15
+LP: 300
+AT: 5-5
+AGI min: 80
+AGI consistency: 40
+Range: 150
+Type: Ice (slow 10%)
+exp: 150
+gold: 60
+Drops: none yet
+Strong:
+Ice (slow/AT -50%)
+Shape: Bullet
+Resistant to Satan: No
+Note: 
+
+Tan Boss Castle Walker (id: 363)
+
+LV: 16
+LP: 2000
+AT: 10-15
+AT Residue: 5-10
+AGI min: 10
+AGI consistency: 15
+Range: 150
+Type: Physical
+exp: 1000
+gold: 200
+Drops: none yet
+Strong:
+Freeze (Time -80%)
+Shape: Scratch (normal)
+Residue Shape: Needle
+Resistant to Satan: Yes
+Note: 
+
+
+====Hide and Seek:====
+
+Enemies:
+Room,353,354,355,356,357
+1: 10,0,0,0,0
+2: 7,0,1,0,0
+3: 0,7,1,0,0
+4: 6,6,1,1,0
+5: 15,15,0,3,0
+6: 0,0,3,0,0
+7: 0,0,0,5,0
+8: 10,10,1,3,0
+B: 5,5,0,1,1
+T: 53,53,7,13,1
+
+Green Roundhead Stickman (id: 353)
+
+LV: 15
+LP: 180
+AT: 7-7
+AGI min: 70
+AGI consistency: 30
+Range: 30
+Type: Physical
+exp: 150
+gold: 50
+Drops: none yet
+Strong:
+Fire (AT -30%)
+Ice (slow -30%, AT -30%)
+Thunder (AT -30%)
+Poison (effect -30%)
+Freeze (Time -30%)
+Shape: One Arrow
+Resistant to Satan: No
+Note:
+
+
+Green Skull Stickman (id: 354)
+
+LV: 16
+LP: 250
+AT: 6-6
+AGI min: 80
+AGI consistency: 40
+Range: 60
+Type: Physical
+exp: 150
+gold: 60
+Drops: none yet
+Strong:
+Fire (AT -40%)
+Ice (slow/AT -40%)
+Thunder (AT -40%)
+Poison (effect -40%)
+Freeze (Time -40%)
+Shape: Arrow
+Resistant to Satan: No
+Note:
+
+Purple Big Demon Stickman (id: 355)
+
+LV: 18
+LP: 800
+AT: 15-25
+AGI min: 120
+AGI consistency: 90
+Range: 80
+Type: Physical
+exp: 300
+gold: 90
+Drops: Bowify 2 (2% chance)
+Strong:
+Physical (AT -20)
+Fire (AT -80%)
+Ice (slow/AT -80%)
+Thunder (AT -80%)
+Poison (effect -80%)
+Freeze (Time -100%)
+Shape: Mine
+Resistant to Satan: No
+Note: 
+
+Red X Walker (id: 356)
+
+LV: 18
+LP: 111
+AT: 10-15 (x3)
+AGI min: 70
+AGI consistency: 25
+Range: 140
+Type: Physical
+exp: 300
+gold: 150
+Drops: none yet
+Strong:
+Physical (AT -250)
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Poison (effect = 1)
+Freeze (Time -100%)
+Shape: Ball
+Resistant to Satan: No
+Note: 
+
+Green Boss Fairy Stickman (id: 357)
+
+LV: 19
+LP: 4000
+AT: 10-20 (x3)
+AGI min: 40
+AGI consistency: 200
+Range: 60
+Type: Physical
+exp: 1500
+gold: 400
+Strong:
+Fire (AT -40%)
+Ice (slow/AT -40%)
+Thunder (AT -40%)
+Poison (effect -40%)
+Freeze (Time -80%)
+Drops: none yet
+Strong:
+
+Shape: Two Arrow
+Resistant to Satan: Yes
+Note: Similar to the Sub-Castle Boss, but 3 projectiles are spawned and stay on the ground for a short period.
+
+====Seaside 5:====
+
+Enemies:
+Room,377,378,379,380,381
+1: 28,6,0,2,0
+2: 0,24,8,0,0
+3: 40,0,10,3,0
+4: 0,40,12,4,0
+5: 5,5,20,7,0
+B: 0,0,0,4,1
+T: 73,75,50,20,1
+
+Tan Cap Spider (id: 377)
+
+LV: 25
+LP: 350
+AT: 1-1 (x2)
+AGI min: 40
+AGI consistency:  60
+Range: 180
+Type: Physical
+exp: 150
+gold: 45
+Drops: none yet
+Shape: Pellet
+Resistant to Satan: No
+Note: A stronger cousin of the green gel walker. There more deadly with their increased range, the pellet's sliding capabilities, and the ability to move faster.
+
+Tan Box Copter (id: 378)
+
+LV: 25
+LP: 225
+AT: 2-4
+AGI min: 40
+AGI consistency: 30
+Range: 90
+Type: Physical
+exp: 150
+gold: 50
+Drops: none yet
+Shape: Needle
+Resistant to Satan: No
+Note: An improved Green Roundhead Bat. Shoots 3 needles closer together.
+
+Blue Skull Stickman (id: 379)
+
+LV: 26
+LP: 500
+AT: 3-3
+AGI min: 45
+AGI consistency: 200
+Range: 70
+Type: Freeze (0.1s)
+exp: 300
+gold: 90
+Drops: none yet
+Strong:
+Shape: Comet
+Resistant to Satan: No
+Note: Shoots freeze comets at players.
+
+Green Triangle Fish (id: 380)
+
+LV: 26
+LP: 375
+AT: 2-2 (30)
+AGI min: 
+AGI consistency: 
+Range: 
+Type: Poison (0.3s)
+exp: 200
+gold: 95
+Drops: none yet
+Strong:
+Poison (immune)
+Shape: Wave
+Resistant to Satan: No
+Note:
+
+Tan Boss Mask Germ (id: 381)
+
+LV: 28
+LP: 7000
+AT: 10-25 (x8)
+AGI min: 40
+AGI consistency: 200
+Range: 500
+Type: Physical
+Drops: none yet
+Strong:
+Freeze (Time - 80%)
+Shape: One Arrow
+Resistant to Satan: Yes
+Note: Shoots mid-length one-arrows in an octagon fashion.
+
+====River 1:====
+
+Enemies:
+Room,382,383,384,385
+1: 15,2,0,0
+2: 7,1,1,0
+3: 0,9,2,0
+4: 35,3,1,0
+B: 10,2,0,1
+T: 67,17,4,1
+
+Pink Roundhead Fish (id: 382)
+
+LV: 81
+LP: 30000
+AT: 15-25
+AGI min: 40
+AGI consistency: 30
+Range: 80
+Type: Physical
+exp: 950
+gold: 450
+Drops: none yet
+Strong:
+Freeze (Time -35%)
+Shape: Four Arrow
+Resistant to Satan: No
+Note: 
+
+Blue Gaia Eel (id: 383)
+
+LV: 82
+LP: 60000
+AT: 25-60
+AGI min: 
+AGI consistency: 
+Range: 200 (can bounce)
+Type: Physical
+exp: 950
+gold: 800
+Drops: none yet
+Strong:
+Freeze (Time -50%)
+Shape: Pearl
+Resistant to Satan: No
+Note: These enemies must be killed as quickily as possible. Fortunately, room 3 is the only room with large quantities of them.
+
+Green Blade Walker (id: 384)
+
+LV: 83
+LP: 110000
+AT: 5-5 (x4)
+AGI min: 5
+AGI consistency: 600
+Range: 400
+Type: Physical
+exp: 2250
+gold: 1900
+Drops: Orginiri (100% chance)
+Strong:
+Physical (AT -300)
+Freeze (Time -70%)
+Shape: Comet
+Resistant to Satan: Yes
+Note: Shoots 4 Comets coming out of each corner.
+
+Green Boss Sixstar Eel (id: 385 & 386)
+
+LV: 85
+LP: 45000
+AT: 5-5 (x16)
+Secondart AT: 30-50
+AGI min: 5
+AGI consistency: 6004
+Secondary AGI min: 15
+Secondary AGI consistency: 400
+Range: 400
+Secondary Range: 50
+Type: Physical
+exp: 9500
+gold: 6000
+Drops: none yet
+Strong:
+Physical (AT -400)
+Freeze (Time -100%)
+Shape: Comet
+Secondary Shape: Shock
+Resistant to Satan: Yes
+Note:
+
+====Cold Desert 1====
+
+Enemies:
+Room,387,388,390,392
+1: 25,1,0,0
+2: 10,3,2,0
+3: 40,0,1,0
+4: 0,7,5,0
+5: 20,2,3,0
+B: 0,0,4,1
+T: 95,13,15,1
+
+White Hex Spider (id: 387)
+
+LV: 82
+LP: 50000
+AT: 12-18
+AGI min: 30
+AGI consistency: 70
+Range: 40
+Type: Physical
+exp: 950
+gold: 450
+Drops: none yet
+Strong:
+Freeze (Time -100%)
+Shape: Wave
+Resistant to Satan: No
+Note:
+
+Blue Cross Spider (id: 388 & 389)
+
+LV: 83
+LP: 70000
+AT: 24-36
+Secondary AT: 0-0
+Secondary AT Residue: 3-5 (x8)
+AGI min: 20
+AGI consistency: 70
+Secondary AGI min: 70
+Secondary AGI consistency: 30
+Range (both): 60
+Type: Physical/Fire
+Parameter: 100
+exp: 950
+gold: 700
+Drops: none yet
+Strong:
+Freeze (Time -100%)
+Shape: Bolt
+Secondary Shape: Pellet
+Secondary Residue Shape: Flame
+Resistant to Satan: No
+Note:
+
+Yellow Demon Eel (id: 390 & 391)
+
+LV: 83
+LP: 25000
+AT: 1-39
+AGI min (both): 25
+AGI consistency: 200
+Secondary AGI consistency: 100
+Range: 130 (both)
+Type: Thunder/Ice (slow 55%)
+exp: 950
+gold: 800
+Drops: none yet
+Strong:
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Freeze (Time -100%)
+Shape: Thunder
+Secondary Shape: Needle
+Resistant to Satan: No
+Note: 
+
+Red Boss Chronos Bat
+
+LV: 86
+LP: 400000
+AT: 6-9
+AGI min: 50
+AGI consistency: 20
+Range: 350
+Type: Fire
+Parameter: 300
+exp: 9500
+gold: 3500
+Drops: none yet
+Strong:
+Freeze (Time -100%)
+Shape: Arc
+Resistant to Satan: Yes
+Note: Shoots high burn rate projectiles throughout the room making it a hazard for dragging down the boss for melee and mid-range players to send hits.
+
+====Graveyard 1:====
+
+Enemies:
+Room,323,324,325,326,327
+1: 25,1,0,1,0
+2: 25,0,1,1,0
+3: 0,3,0,1,0
+4: 0,0,3,1,0
+5: 15,1,1,1,0
+6: 50,0,0,0,0
+7: 0,0,0,5,0
+8: 35,2,2,2,0
+B: 0,1,1,1,1
+T: 150,8,8,13,1
+
+White Skull Stickman (ID: 323)
+
+LV: 86
+LP: 75000
+AT: 25-30
+AGI min: 40
+AGI consistency: 25
+Range: 25
+Type: Physical
+exp: 1000
+gold: 500
+Drops: none yet
+Strong:
+Physical (-50 AT)
+Freeze (time -75%)
+Shape: Spike
+Resistant to Satan: No
+Note: Essentially an upgraded White Triangle Stickman with 5x the LP and a higher AT.
+
+Red Triangle Zombie (ID: 324)
+
+LV: 87
+LP: 50000
+AT: 1-999 (with splash)
+AGI min: 40
+AGI consistency: 25
+Range: 40
+Type: Fire
+exp: 2500
+gold: 2500
+Drops: none yet
+Strong:
+Physical (-999999 AT)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Poison (immune)
+Freeze (Time 100%)
+Weak:
+Fire (AT +50%)
+Shape: Two Arrow
+Resistant to Satan: No
+Note: Players are less likely to die from the attack, but is able to strike multiple players at once.
+
+Yellow Triangle Zombie (ID: 325)
+
+LV: 87
+LP: 50000
+AT: 1-9999 (without splash)
+AGI min: 40
+AGI consistency: 25
+Range: 40
+Type: Thunder
+exp: 2500
+gold: 2500
+Drops: Golden Rod 8 (10% Chance)
+Strong:
+Physical (-999999 AT)
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Poison (immune)
+Freeze (Time 100%)
+Weak:
+Thunder (AT +50%)
+Shape: Two Arrow
+Resistant to Satan: No
+Note: Players are more likely to die from the attack, but can only strike one player at a time.
+
+Orange Box (suprised) Copter (id: 326)
+
+LV: 88
+LP: 10000
+AT: 20-50
+AGI min: 15
+Agi consistency: 200
+Range: 500
+Type: Fire
+exp: 2500
+gold: 2500
+Drops: Long Ice Rod (6.67% chance)
+Strong:
+Physical (-999999 AT)
+Fire (AT = 1)
+Thunder (AT = 1)
+Poison (immune)
+Freeze (Time -100%)
+Weak:
+Ice (AT +50%)
+Shape: Mine
+Resistant to Satan: No
+Note: Drops bouncing mines across the room that deal with splash damage.
+
+Orange Boss Triangle Zombie (id: 327)
+
+LV: 90
+LP: 750000
+AT: 500-1500
+AGI min: 15
+AGI consistency: 100
+Range: 500
+Type: Fire
+exp: 10000
+gold: 7500
+Drops: Wave Cestus (2.5% chance)
+Shape: Shriken 
+Resistant to Satan: Yes
+Note: Its stronger cousin to the Orange Box (suprised) Copter. Releases a bunch of shrikens across the stage that do massive splash damage to players and are unlikely to survive a round without a Black/Purple Crystal, nor with very high LP.
+Strategy: Just before the shrikens becomes effective, drag all the players off the ground as quickily as possible to bypass the damage, then pound in more hits. Be aware of its minion Red and Yellow triangle zombies, and the Orange Copter.
+
+====Graveyard 2:====
+
+Enemies:
+Room,328,329,330,331,332
+1: 60,0,0,0,0
+2: 0,60,0,0,0
+3: 0,0,60,0,0
+4: 0,0,0,60,0
+5: 20,20,20,20,0
+6: 20,20,20,20,0
+B: 0,0,0,0,40
+
+White Roundhead (inverted) Bat (id: 328)
+
+LV: 87
+LP: 60000
+AT: 30-40
+AGI min: 20
+AGI consistency: 20
+Range: 70
+Type: Physical
+exp: 1000
+gold: 400
+Drops: none yet
+Strong:
+Thunder (AT = 1)
+Freeze (Time -75%)
+Shape: Needle
+Resistant to Satan: No
+Note: Has the most LP of the four. The spike can deal a lot of damage to the players. Because of its one projectile and higher AT, aura DF and a Silver Crystal is less effective.
+
+
+White Roundhead (inverted) Dragon (id: 329)
+
+LV: 87
+LP: 45000
+AT: 15-20 (x3)
+AGI min: 20
+AGI consistency: 20
+Range: 90
+Type: Physical
+exp: 1000
+gold: 400
+Drops: none yet
+Strong:
+Thunder (AT = 1)
+Freeze (Time -75%)
+Shape: Arrow
+Resistant to Satan: No
+Note: The arrows can deal more damage than its bat cousin if all hit. Because it shoots more projectiles and a lower AT, aura DF and a Silver Crystal is more effective.
+
+White Roundhead (inverted) Germ (id: 330)
+
+LV: 87
+LP: 50000
+AT: 10-15
+AT Residue: 10-15
+AGI min: 20
+AGI consistency: 20
+Range: 80
+Type: Thunder
+exp: 1000
+gold: 400
+Drops: none yet
+Strong:
+Thunder (AT = 1)
+Freeze (Time -75%)
+Shape: Wave
+Residue Shape: Shock
+Resistant to Satan: No
+Note: Shoots a thunder wave that releases a shock residue, doing splash damage. Can be less damaging than its dragon cousin if it targets one player, but more damaging when the players are grouped together. Aura DF and Silver Crystal are useless, making the Purple Crystal your only way to deduct the damage.
+
+White Roundhead (inverted) Copter (id: 331)
+
+LV: 88
+LP: 40000
+AT: 10-15
+AGI min: 20
+AGI consistency: 20
+Range: 50
+Type: Fire
+Parameter: 50
+exp: 1100
+gold: 500
+Drops: none yet
+Strong:
+Fire (AT = 1)
+Thunder (AT = 1)
+Freeze (Time -75%)
+Shape: Flame
+Resistant to Satan: No
+Note: Has the least LP of the four and is the only one with fire resistance. These enemies shouldn't be too difficult with high DPS attacks, making DF not too much of an issue for ranged characters. For melees, a Purple Crystal is recommended unless strategies of luring them down are used.
+
+Red Boss Roundhead (inverted) Copter (id: 332)
+
+LV: 91
+LP: 80000
+AT: 8-8 (x3)
+AGI min: 15
+AGI consistency: 15
+Range: 120
+Type: Fire
+Parameter: 20
+exp: 2000
+gold: 2500
+Drops: Knockback's Card 7 (0.25% chance)
+Shape: Needle
+Resistant to Satan: Yes
+Note: A stronger, more deadly cousin of is White Copter counterpart. Shoots 3 needles that slide on the ground lasting for quite some time doing massive damage, especially in large groups. A Black/Purple crystal is strongly recommended to block their devastating attacks.
+Strategy: Drag the players away from the spikes. Can be hard to do drag due to the large population of them.
+Authors Note: The LP of this boss was originally 120000, but I decided to change it to 80000 because I felt that it was too hard to beat (I had to revive too many times). I had to give it a lower parameter than its white cousin because of how high of damage it can deal with, especially with its sliding capabilities.
+
+====Graveyard 3:====
+
+Enemies:
+Room,333,334,335,336,337
+1: 10*,1,0,0,0
+2: 12*,1,1,0,0
+3: 5*,3,1,0,0
+4: 15*,1,5,0,0
+5: 60,0,0,0,0
+B: 0,0,3,0*,1
+T: 102*,6,10,0*,1
+
+Red Shield Zombie (id: 333)
+
+LV: 88
+LP: 80000
+AT: 15-40
+AGI min: 35
+AGI consistency: 25
+Range: 80
+Type: Physical
+exp: 1000
+gold: 700
+Drops: none yet
+Strong:
+Physical (-200 AT)
+Thunder (AT = 1)
+Poison (Time -75%)
+Freeze (Time -90%)
+Shape: Blaze
+Resistant to Satan: No
+Note: Spawns naturally and is what is spawned from its white parent. Low-end physical attacks (like the Needle Claw) are not very effective, but higher physical attacks (Triple Shotgun with STR and Priest's Support), can easily take them down along with Fire and Ice weapons. Can be devastating in large groups. The only large group is in room 5, or if you let the White parent spawn more of them.
+
+White Shield Zombie (id: 334)
+
+LV: 89
+LP: 60000
+AT: -1 (spawns The Red Shield Zombie) (x1)
+AGI min: 50
+AGI consistency: 30
+Range: 500
+Type: Physical
+exp: 2500
+gold: 3500
+Drops: none yet
+Stong:
+Physical (-9999 AT)
+Fire (AT = 100)
+Freeze (Time -100%)
+Weak:
+Poison (AT +50%)
+Shape: None
+Resistant to Satan: Yes
+Note: Does not sttack. Spawns Red Shield Zombie's that attack the player. Can difficult to attack with many physical weapons, and with the red shield zombies in the way. Thunder, Ice and Poison are the best way to confront the enemy with, but then again, the Red Shields can absorb the damage making it harder to kill.
+
+Orange X Walker (id: 335)
+
+LV: 90
+LP: 120000
+AT: 20-50 (x30)
+AGI min: 100
+AGI consistency: 20
+Range: 90
+Type: Physical
+exp: 2000
+gold: 3000
+Drops: Heavy Artillary Arrow 8 (2.5% chance) Artillary 8 (1.67% Chance) Artillary Rod 8 (1.67% Chance)
+Strong:
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Poison (immune)
+Shape: Arrow
+Resistant to Satan: No
+Note: Shoots 30 arrows up in the air, then raining down on players with minimal homing. Can be painful if players are not paying attention to it. One of the few enemies with no freeze resistance since Graveyard 1. Physical and Freeze weapons are the best weapons to confront this enemy.
+Authors Note: Added this enemy to the mix because there always needs to be that enemy that is diffrent from the rest.
+
+Red Boss Shield Zombie (id: 336)
+
+LV: 92
+LP: 200000
+AT: 30-99
+AGI min: 45
+AGI consistency: 25
+Range: 170
+Type: Physical
+exp: 2000
+gold: 1500
+Drops: none yet
+Strong:
+Physical (-300 AT)
+Thunder (AT = 1)
+Poison (Time -100%)
+Freeze (Time -100%)
+Shape: Blaze
+Resistant to Satan: Yes
+Note: Does not spawn naturally, but gets spawned from the White Boss Shield Zombie. If you let them pile up, the room can become impossible. Just like with its smaller cousin, Physical, Fire, and Ice weapons are strongly recommended to take them down.
+
+White Boss Shield Zombie (id: 337)
+
+LV: 92
+LP: 500000
+AT: -1 (spawns The Red Boss Shield Zombie) (x1)
+AGI min: 100
+AGI consistency: 30
+Range: 500
+Type: Physical
+exp: 5000
+gold: 7500
+Drops: Heal's Card 3 (10% chance)
+Stong:
+Physical (-9999 AT)
+Fire (AT = 100)
+Freeze (Time -100%)
+Weak:
+Poison (AT +50%)
+Shape: None
+Resistant to Satan: Yes
+Note: Does not attack. Spawns Red Shield Zombie's that attack the player. This boss is especially hard to defeat due to its Physical and Fire resistance, and the exrea Red Shield bosses it creates to block your attacks. Ice weapons are the best way to take both bosses down. Thunder weapons work as well, but can be blocked by its Red Boss child and they have resistance to it.
+Strategy: Use Physical weapons to take down the red Boss's. Navigating through the room can be harder with the Orange X Walker's unless they are already taken down. Use the hit and run strategy to avoid the Red Boss's attacks.
+Hidden Strategy: The Explosion's Card might be handy.
+
+====Graveyard 4:====
+
+Enemies:
+Room,338,339,340,341,342
+1: 5,4,1,1^,0
+2: 15,0,1,1^,0
+3: 0,12,1,1^,0
+4: 8,5,3,3^,0
+B: 0,0,0,0,1
+T: 28,21,6,6^,1
+
+Yellow Shield Snake (id: 338)
+
+LV: 89
+LP: 150000
+AT: 1-149
+AGI min: 130
+AGI consistency: 35
+Range: 150
+Type: Thunder
+exp: 1500
+gold: 1555
+Drops: none yet
+Strong:
+Thunder (AT = 1)
+Freeze (Time -75%)
+Shape: Spike
+Resistant to Satan: No
+Note: Shoots high range spikes that can deal a lot of damage to the player if they are not dodged nor taken down quickily.
+Authors Note: The AT was originally 1-199, but it was too powerful. So I changed it to 1-99, and wasn't powerful enough. So 1-149 it was.
+
+Orange Box (suprised) Walker (id: 339)
+
+LV: 89
+LP: 180000
+AT: 4-6
+AGI min: 125
+AGI consistency: 25
+Range: 80
+Type: Fire
+Parameter: 50
+exp: 1500
+gold: 1888
+Drops: none yet
+Strong:
+Fire (AT = 1)
+Freeze (Time -75%)
+Shape: Flame
+Resistant to Satan: No
+Note: Shoots up flames that fall and slide on the ground. Easy to take down with high ranged players, but could be quite damaging for lower ranged, and melee players.
+
+Green Coconut Bat (id: 340)
+
+LV: 90
+LP: 77500
+AT: 0-0
+AT residue: 12-12
+AGI min: 250
+AGI consistency: 20
+Range: 70
+Type: Poison (4s)
+exp: 2500
+gold: 2111
+Drops: Poison Power Grenade 8 (4% chance)
+Strong:
+Poison (immune)
+Freeze (Time -85%)
+Weak:
+Fire (AT +50%)
+Shape: Bolt
+Residue Shape: Cloud
+Resistant to Satan: No
+Note: Shoots a bolt that does nothing that releases a devastating cloud with splash damage upon impact. Shouldn't be too hard to dealt with for ranged characters, but melee characters will need to watch out for its bolt, as the bolt is likely to quickily kill the player.
+
+Red Big Vampire Fish (id: 341)
+
+LV: 92
+LP: 44444
+AT: 999-999
+AGI min: 50
+AGI consistency: 20
+Range: 20
+Type: Fire
+exp: 4000
+gold: 9999
+Drops: Pulse MS (0.66% chance)
+Strong:
+Physical (-999999 AT)
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Freeze (Time -100%)
+Shape: Shock
+Resistant to Satan: Yes
+Note: Only spawns when water is sufficiently present. Can easily be taken down with piercing poison attacks. It is not recommended to get too close to it as the players is likely to die unless they are tanked.
+
+Yellow Boss Triangle Snake (id: 342)
+
+LV: 93
+LP: 900000
+AT: 1-99
+AGI min: 10
+AGI consistency: 100
+Range: 400
+Type: Thunder
+exp: 10000
+gold: 5555
+Drops: Quick's Card 7 (10% chance)
+Strong:
+Fire (AT -50%)
+Ice (effect & AT -50%)
+Thunder (AT = 1)
+Freeze (Time -100%)
+Shape: Spark
+Resistant to Satan: Yes
+Note: This boss is one of the easier-end bosses with high DPS non-thunder weapons, as long as the sparks are dodged, otherwise quite damaging.
+Strategy: Just dodge the sparks.
+
+====Graveyard 5:====
+
+Enemies:
+Room,343,344,345,346,347
+1: 10,2,3,0,0
+2: 12,1,2,1,0
+3: 20,1,4,1,0
+4: 50,1,6,0,0
+5: 15,3,2,1,0
+B: 0,0,0,3,1
+T: 107,8,17,6,1
+
+Orange Fairy Zombie (id: 343)
+
+LV: 90
+LP: 85000
+AT: 25-35
+AGI min: 40
+AGI consistency: 30
+Range: 60
+Type: Physical
+exp: 1000
+gold: 900
+Drops: none yet
+Strong:
+Fire (AT = 1)
+Thunder (AT -50%)
+Freeze (Time -75%)
+Shape: Spark
+Resistant to Satan: No
+Note: Essentialy a slightly upgraded White Skull Stickman with more resistances.
+
+Blue Cap Dragon (id: 344)
+
+LV: 91
+LP: 50000
+AT: 5-5
+AGI min: 40
+AGI consistency: 600
+Range: 30
+Type: Freeze (0.4s)
+exp: 2000
+gold: 400
+Drops: Ice Charm 5 (5% chance)
+Strong:
+Physical (AT -2999)
+Ice (immune, AT = 1)
+Freeze (Time -100%)
+Shape: Flake (normal)
+Resistant to Satan: No
+Note: A minion version of the boss. Can be a distraction from killing other enemies.
+
+Yellow Castle Wheel (id: 345)
+
+LV: 91
+LP: 130000
+AT: 1-99
+AGI min: 80
+AGI consistency: 300
+Range: 20
+Type: Thunder
+exp: 2500
+gold: 4000
+Drops: Quad Golden Arrow (6.66% chance)
+Strong:
+Physical (AT -999)
+Fire (AT = 1)
+Thunder (AT = 1)
+Weak:
+Ice (Time +50%, AT +50%)
+Freeze (Time +50%)
+Shape: Shock
+Resistant to Satan: No
+Note: One of the few enemies with weakness to Freeze. Can be a distraction from attacking other enemies. The medium physical resistance can make this enemy quite a tank for certain weapons. Ice and Freeze weapons are the best way to stop it.
+
+Green Big Cap Mushroom (id: 346)
+
+LV: 93
+LP: 33333
+AT: 12-12
+AGI min: 60
+AGI consistency: 1000
+Range: 500
+Type: Poison (4s)
+exp: 3333
+gold: 3333
+Drops: Hell's Pathogen 8 (4% chance) Poison Charm 5 (5% chance)
+Strong:
+Physical (AT -999999)
+Fire (AT -90%)
+Ice (immune, AT = 1)
+Thunder (AT -90%)
+Poison (immune)
+Freeze (Time -100%)
+Shape: Spark
+Resistant to Satan: Yes
+Note: A very hard to defeat Mushroom that shoots poison spark that deal splash damage. Fire and Thunder weapons are not completely resistant, but do very little damage, therefore, they are not recommended. Freeze weapons are your only options to take it down quicker.
+
+Blue Boss Cap Mushroom (id: 347)
+
+LV: 94
+LP: 990000
+AT: 5-5
+AT residue: 10-10
+AGI min: 10
+AGI consistency: 1000
+Range: 500
+Type: Freeze (0.4s)
+exp: 10000
+gold: 9999
+Drops: Arctic Shock Laser 8 (5% chance) Freeze Charm 5 (10% chance) Big Card 7 (10% chance)
+Strong:
+Ice (immune, AT = 1)
+Poison (immune)
+Freeze (Time -100%)
+Shape: Flake
+Residue Shape: None (invisible)
+Resistant to Satan: Yes
+Note: When attacked, all players on the screen freeze for a short period. If fire or rapid weapons are used, then the players are frozen longer and take more damage. Far ranged characters will suffer less damage (only 5), while closer ranged, and melees suffer more (5 + 10) from the invisible residue.
+Strategy: Take out the green cousins first before dealing with the boss, then use high low-rapid Physical and Thunder attacks.
+
+====///:====
+
+Enemies:
+Room,348,349,350
+1: 60,0,0
+2: 80,1,0
+3: 20,5,0
+B: 99,0,1
+T: 259,6,1
+
+Red Box (suprised) Bouncer (id: 348)
+
+LV: 92
+LP: 100000
+AT: 1-1 (x3)
+AGI min: 10
+AGI consistency: 100
+Range: 120
+Type: Physical
+exp: 1000
+gold: 100
+Drops: none yet
+Shape: Mine
+Resistant to Satan: No
+Note: Shoots 3 low damaging particles rapidly. They are deadly in large groups and is very hard to dodge all the attacks.
+
+Red Box (suprised) Tree (id: 349)
+
+LV: 94
+LP: 250000
+AT: -1 (spawns Red Box (suprised) Bouncer) (x1)
+AGI min: 50
+AGI consistency: 30
+Secondary range: 500
+Type: Physical
+exp: 2500
+gold: 150
+Drops: none yet
+Shape: none
+Resistant to Satan: No
+Note: Spawns Red Box Bouncers.
+
+Red Boss Box (suprised) Bouncer (id: 350)
+
+LV: 96
+LP: 1000000
+AT: 1-1 (x5)
+AT residue: 1-1
+AGI min: 5
+AGI consistency: 100
+Range: 500
+Type: Physical
+exp: 10000
+gold: 300
+Drops: none yet
+Shape: Mine
+Resistant to Satan: Yes
+Note: Shoots 5 low damaging particles more rapidly, then spawns shocks doing splash damage. With the minions, it could result in a game over if Freeze weapons are not used.
+Hidden Strategy: Use the Freeze Exp Staff with a Quick's Card 5 and a Diamond 6 and have 2 priests attacking at different times to solidly freeze the group while the other 2 players can kill each one without taking as much damage.
+Authors Note: There was another enemy called the Red Box (suprised) Stickman that the boss was suppose to spawn. It had 50% more lp than the bouncers and shot 4 arrows but I decided to scrap that idea and gave the boss an attack.
+
+====Bloodcage:====
+
+Enemies:
+Room,358
+1: 0
+B: 1
+T: 1
+
+Bloodcage Boss (Red Boss Roundhead Eel) [id: 358]
+
+LV: 100
+LP: 4000000
+AT: 5-5
+Secondary AT: 10-15 (x3)
+Secondary AT residue: 8-12
+AGI min (both): 50
+AGI consistency (both): 300
+Range: 250 (Flake) 500 (Flame)
+Type: Freeze (5s), Fire
+Parameter (Flame): 100
+Residue Parameter (Flame): 60
+exp: 15000
+gold: 5000
+Drops: Vampire's Card (20% Chance)
+Strong:
+Ice (immune, AT = 1)
+Poison (Immune)
+Freeze (Time -100%)
+Shape: Flake, Flame
+Redidue Shape (Flame): Flame
+Resistant to Satan: Yes
+Note: Essentially a revamped Submarine Shrine Boss with 100x the LP. The flames are larger, do more damage, and creates a residue flame when touching the ground. The flake is larger, can shoot further, and deal with splash damage. The use of Ice, Poison and Freeze are ineffective to it.
+Strategy: Use the strategies you learned from dealing with the Submarine Shrine boss. Since the flake now has splash damage, a Freeze Charm is highly recommended for the lower ranged attackers.
+Authors Note: This idea has been around for quite some time, but I decided to add it in, and ditched the protector.
+
+====Graveyard 6:====
+
+Enemies:
+Room,364,365,366,367
+1: 10,7,0,0
+2: 6,8,1,0
+3: 0,30,0,0
+4: 20,0,1,0
+5: 15,15,2,0
+B: 5,8,0,1
+T: 56,68,4,1
+
+Peach Demon Wheel (id: 364)
+
+LV: 97
+LP: 74000
+AT: 1-50
+AGI min: 90
+AGI consistency: 100
+Range: 15
+Type: Physical
+exp: 1100
+gold: 1400
+Drops: Quindecuple Arrow 8 (2% chance)
+Strong:
+Freeze (Time -80%)
+Shape: Two Arrow
+Resistant to Satan: No
+Note: Essentially a weakened Yellow Castle Wheel. They can get annoying when trying to evade the boss's attacks and can be a handful of damage in groups.
+
+Red Smiley (neutral) Walker (id: 365)
+
+LV: 97
+LP: 160000
+AT: 12-18
+AGI min: 100
+AGI consistency: 60
+Range: 20
+Type: Fire
+Parameter: 120
+exp: 1100
+gold: 1600
+Drops: none yet
+Shape: Flattened Blaze
+Resistant to Satan: No
+Note: These enemies shouldn't be too difficult for mid and high ranged players. Melees (predominately Boxers) however will need to watch out. 
+
+Blue Big X (advanced) Walker
+
+LV: 99
+LP: 350000
+AT: 100-250
+AT Residue: 30-40 (x30)
+AGI min: 200
+AGI consistency: 120
+Range: 500
+Type: Physical
+exp: 3300
+gold: 9999
+Drops: none yet
+Shape: Bullet
+Residue Shape: Scratch (inverted)
+Resistant to Satan: Yes
+Note: Shoots a harmful splash bullet that leaves dangerous residues sliding on the ground. This enemy can make it frustrating when trying to target other enemies. The Demon Wheels can make it even more difficult to take down.
+
+Blue Boss X (advanced) Walker
+
+LV: 101
+LP: 1200000
+AT: 999-999
+AT Residue: 40-60 (x40)
+AGI min: 250
+AGI consistency: 140
+Range: 500
+Type: Physical
+exp: 11000
+gold: 11000
+Drops: Cannon Bow 8 (2% chance)
+Shape: Scratch
+Residue Shape: Scratch (inverted)
+Resistant to Satan: No
+Note: The stronger cousin of the Blue Big X (advanced) Walker. Even if the bullet misses, the residue can take a big chunk of health from or even kill the player. The addition of the Demon and Smiley children can make it more frustrating to move around the room and evade the attack.
+Strategy: Use the hit and run strategy, however, the residues will make it harder to land without taking damage.
+
+====Mountain 3:====
+
+Room,368,369,370,371,372
+1: 35,0,2,1,0
+2: 0,35,3,1,0
+3: 0,0,10,3,0
+4: 20,20,5,1,0
+B: 12,12,1,1,1
+T: 67,67,21,7,1
+
+Red Diamond (inverted) Snake (id: 368)
+
+LV: 98
+LP: 110000
+AT: 1-1
+AT Residue: 1-3 (with splash)
+AGI min: 8
+AGI consistency: 70
+Range: 110
+Type: Fire
+exp: 1100
+gold: 1800
+Drops: Charge Rod 8 (0.5% chance) Laser GS (pink) (0.125% chance)
+Strong:
+Physical (AT -999999)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Poison (immune)
+Freeze (Time -100%)
+Shape: Pellet
+Residue Shape: Flame
+Resistant to Satan: Yes
+Note: Shoots rapid pellets that create residues. While it may not seem harmful, these enemies can be pretty harmful in large groups.
+Best Weapon of choice: Fire Weapons
+
+Yellow Shield (inverted) Bat (id: 369)
+
+LV: 98
+LP: 90000
+AT: 1-1
+AT Residue: 1-5 (no splash)
+AGI min: 7
+AGI consistency: 60
+Range: 60
+Type: Thunder
+exp: 1100
+gold: 1700
+Drops: Golden Bowify 8 (0.5% chance), Thunder Charge Rod (0.5% chance) Laser GS (yellow) (0.125% chance)
+Strong:
+Physical (AT -999999)
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Poison (immune)
+Freeze (Time -100%)
+Shape: Pellet
+Residue Shape: Thunder
+Resistant to Satan: Yes
+Note: Shoots rapid pellets that create residues. While it may not seem harmful, these enemies can be pretty harmful in large groups.
+Best Weapon of choice: Thunder Weapons
+
+Blue X (slim) Walker (id: 369)
+
+LV: 99
+LP: 200000
+AT: 5-5
+AGI min: 80
+AGI consistency: 10
+Range: 200
+Type: Ice (slow 75%)
+exp: 2750
+gold: 2800
+Drops:  Laser GS (cyan) (0.4% chance)
+Strong:
+Physical (AT -999999)
+Fire (AT = 1)
+Thunder (AT = 1)
+Poison (immune)
+Freeze (Time -100%)
+Shape: Bullet
+Resistant to Satan: Yes
+Note: Shoots a low damage bullet that slows down the player by 75% when targeted.
+Best Weapon of choice: Ice Weapons
+
+Purple Triangle Germ (id: 370)
+
+LV: 100
+LP: 80000
+AT: 3-3 (240)
+AGI min: 375
+AGI consistency: 65
+Range: 60
+Type: Poison (1.6s)
+exp: 2750
+gold: 4200
+Drops: none yet
+Physical (AT -999999)
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Freeze (Time -100%)
+Shape: Comet
+Resistant to Satan: Yes
+Note: Shoots a purple comet that drains a large chunk of the players health.
+Best Weapon of choice: Poison Weapons
+
+White Smiley Germ (id: 371)
+
+LV: 102
+LP: 1150000
+AT: 5-5 (x30)
+AGI min: 150
+AGI consistency: 100
+Range: 300
+Type: Freeze (0.8s)
+exp: 11000
+gold: 12000
+Drops: none yet
+Physical (AT -300)
+Fire (AT = 1)
+Ice (immune, AT = 1)
+Thunder (AT = 1)
+Poison (immune)
+Freeze (Time -100%)
+Shape: Flake (sharded)
+Resistant to Satan: Yes
+Note: Shoots a bunch of flakes at the players constantly freezing them here and there.
+Best Weapon of choice: Physical Weapons (despite its small Strength to it)
+
+====Closing Street:====
+
+This Stage Has all of the Non-Boss enemies (except for the hidden ones) bundled up all into one stage using Canon, Ivan's Stages, and my Stages. Almost all of the water enemies have been taken out of their stages and moved into room 4.
+
+Room
+1: Opening Street - Castle Gate
+2: Forest 1 - Mist Grove 3
+3: Desert 1 - Cavern 6
+4: Lake, Sumbarine 1-4, Oasis, Blood Lake and all water enemies
+5: Snowfield - Forest 6 (excluding Grey Big Box Snake)
+6: Hell 1 - Inferno 3 (including Grey Big Box Snake from Forest 6)
+7: Graveyard 1 - Mountain 3
+B: id: 373,374,375,376 (x1 each) (4 total)
+T: 265* + 4 = 269*
+
+Brown Boss Diamond Eel (can fly)
+
+LV: 105
+LP: 1000000
+AT: 100-200
+AT Residue: 8-8
+AGI min: 50
+AGI consistency: 100
+Range: 200
+Type: Physical
+exp: 12000
+gold: 19999
+Drops: none yet
+Shape: Bullet
+Residue Shape: Cloud
+Resistant to Satan: Yes
+Note: Taken from the Ice Castle Boss, and increased its range.
+
+White Boss Vampire Eel (can fly)
+
+LV: 105
+LP: 1000000
+AT: 25-50
+AGI min: 100
+AGI consistency: 100
+Range: 500
+Type: Freeze (1s)
+exp: 12000
+gold: 19999
+Drops: none yet
+Shape: Arrow
+Resistant to Satan: Yes
+Note: Taken from the Ice Castle. The attack pattern was modified to increase its chance of hitting players.
+
+Grey Boss Box Eel (can fly)
+
+LV: 105
+LP: 1000000
+AT: 0-0
+AT Residue: 1-9999
+AGI min: 150
+AGI consistency: 50
+Range: 500
+Type: Thunder
+exp: 12000
+gold: 19999
+Drops: Asura Arrow (10% chance)
+Shape (both): Laser
+Resistant to Satan: Yes
+Note: Taken from the Grey Big Box Snake.
+
+Red Boss Triangle Eel (can fly)
+
+LV: 105
+LP: 1000000
+AT: 3-6
+AGI min: 300
+AGI consistency: 1000
+Range: 500
+Type: Physical
+exp: 12000
+gold: 19999
+Drops: Fairy Blade 8 (10% chance)
+Shape: Ball
+Resistant to Satan: Yes
+Note: Taken from the Red Boss Roundhead (inverted) Walker. The minimum AGI was lowered to increase its power.
+
+Strategy: First 4 rooms should be easy, but once you get to the 5th room, that's when things go up a notch. The 5th room would've been much more difficult if I didn't move the Grey Big Box Snake to the next room. Room 6 was made more difficult by adding the Grey Big Box Snake to it. The 7th room, idek. You figure it out.
+
+Be sure to have money in handy for reviving. If the stage is too difficult, wait for ha55ii to update the game more and stay tuned for more custom content.
+
+LV: 
+LP: 
+AT: 
+AGI min: 
+AGI consistency: 
+Range: 
+Type: Physical
+exp: 
+gold: 
+Drops: 
+Shape: 
+Resistant to Satan: No
+Note: 

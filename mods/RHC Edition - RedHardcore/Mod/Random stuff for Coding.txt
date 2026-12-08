@@ -1,0 +1,69 @@
+Weapons
+v[]=[Name, LV, Cost, SmallIcon, BigIcon, ForClass (1-8), Colour**, (purpose unknown), Attack Mode, Splash(1=y,0=n), MinAT, MaxAT, PCount, PSpeed, MinAGI, MaxAGI, Range, POrientation(0=fixed,1=along path,more?), PImage, PColour**, SPTransparency (1=opaque, 2=apply transparency), PSizeX, PSizeY, PHitboxX, PHitboxY, PDelayBtnProj, PDelayBeforeEffective, PLifespan, PDisappearEffectTime, PGravity, PAcceleration*, PPierce (0=n,1=y), PTerrainInteraction (1=Slide,2=Bounce), HomingRange, Type, TypeParameter, MP, ResidueMode (0=none,1=PoisonArrow-like,2=constant,more...), RSplash(1=y,0=n), BATMin, BATMax, BAT Count]
+if there are residues,
+v[]=[...BAT Count, ROrientation, RImage, RColour**, RTransparency, RSizeX, RSizeY, RHitboxX, RHitboxY, RDelayBtnProj, RDelayBeforeEffective, RLifespan, RDisappearEffectTime, RGravity, RAcceleration*, RPierce, RTerrainInteraction]
+
+Compos
+v[]=[Name, LV, Cost, SmallIcon, BigIcon, 9, Colour**, EffectCode, EffectParam1, EffectParam2, DescriptionLine1 (String), DescriptionLine2 (String)]
+
+Enemies
+D[]=[LV, Species, Head, Size, HeadColour**, BodyColour**, LP, ATMode, ATOrientation, ATImage, ATColour**, ATTransparency, ATSizeX, ATSizeY, ATHitboxX, ATHitboxY, ATDelayBtnProj, ATDelayBeforeEffective, ATLifespan, ATDisappearEffectTime, ATGravity, ATAcceleration*, PierceTerrain, TerrainInteraction, HomingRange, Splash, MinAT, MaxAT, ProjCount, ProjSpeed?, MinAGI, AGIConsistency, Range, Type, TypeParameter, PhResist, FiResist, IcResist, ThResist, PoResist, FrResist, ResidueMode, ROrientation?, RImage, RColour**, RTransparency, RSizeX, RSizeY, RHitboxX, RHitboxY, RLifespan, RDisappearEffectTime, RGravity, RAcceleration*, RPierceTerrain, RTerrainInteraction, RSplash, RMinAT, RMaxAT, RProjCount, SecondAttackSwitch, EXP, Gold, Drop1ID, Drop1Rate, Drop2ID, Drop2Rate, Drop3ID, Drop3Rate]
+
+Enemy AT Mode
+0 none
+1 no movement (but can drop with gravitiy on) (multiple projectiles only supported in mod)
+2 horizontal (multiple projectiles only supported in mod)
+3 aimed st line
+4 arc
+5 spawn around range (thunder storm/blizzard like)
+6 fixed angles above (e.g. ice castle boss spear, white roundhead mushroom)
+7 spawning
+
+*Acceleration: 
+**Colour: Express in the form of AABBCCDD, AA is Alpha in Hex, BBCCDD is RGB in Hex. Then convert AABBCCDD into Dec.
+
+func yf(): Class SP stuff
+
+ec[a] =SP on LP
+ic[a] =LP
+jc[a] =STR
+kc[a] =DEX
+lc[a] =MAG
+mc[a] =Min AT
+nc[a] =Max AT
+oc[a] =Min AGI
+pc[a] =Max AGI
+qc[a] =Range
+
+Array v[id][]: Weapon and Compo data. Change x=Array(...) when adding items.
+
+function Cg(a,b,d,c): Compo restrictions?
+
+Stage related Arrays
+Array Yf[]: book entry number
+Array Vf[]: weapon availability at shop
+Array Ke[]: Book enemy entry
+Array He[][][]: Stage setups
+Array ye[][]: Stage positions
+
+Stage effects: search for case XX where XX is ID for a existing stage with that effect.
+
+Soul addition: Code added in ba.move=function(){var a,b,d,c,e=... , shop stuff, and set new items
+Swordsman addition: Code modified in SP distribution, modified weapons and drops.
+BAT match PAT: Code added in ba.q=function(a,b,d,c), weapon modification.
+Copy class: add new class in title screen, add SP stuff to func yf(), add stuff to ba.move=function(){var a,b,d,c,e=new Of;... and ba.b=function(){var a,b,d,c=new Of..., modify arrays at top, edit compo restrictions. also func bf?
+Stage addition: Add enemies, Edit Stage related arrays. Include stage name in var Kf.
+
+Rockfall
+v[544]=["Rockfall",6,2E4,6,25,4,4286611584,1,208,0,18,24,24,2,120,135,90,1,2,4286611584,1,24,24,16,16,200,8,200,10,50,90,0,0,0,0,0,0,7,0,3,6,3,1,12,4286611584,1,16,16,8,8,0,5,100,5,15,100,0,0];
+
+Rockfall 6 (Magician):
+AT 18-24 x24, AGI 120-135, Range 90, Type Physical, BAT 3-6 x3, Sells for $2500.
+Summons 24 balls which falls down and hit enemies. When they hit an enemy or the terrain 3 pellets fly out from the ball as bonus attacks.
+
+SE function that should be added at the bottom part of code.
+function SOUND(a){this.m=Array(a);this.max=a;this.l=0}SOUND.prototype.d=function(a){for(var b=0;b<this.max;b++)this.m[b]=new Audio,this.m[b].src=qh+a};SOUND.prototype.play=function(){0<this.m[this.l].currentTime&&(this.m[this.l].currentTime=0);this.m[this.l].play();this.l++;this.l==this.max&&(this.l=0)};
+
+Console Stuff
+var b=new Array(667);var i=0;for(var a=0;a<667;a++){if(v[a][12]==0){b[i]=a;i++}else{b[i]=0}}b
+var b=new Array(667);var i=0;for(var a=0;a<667;a++,i++){if(v[a][12]==0){b[i]=a}else{b[i]=0}}b

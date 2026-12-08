@@ -1,0 +1,174 @@
+
+I did change the name, made alternatives of and slightly modified some of the heads.
+
+0: Nothing
+1: Smiley (neutral)	[Default]
+2: Smiley (happy)	[Default]
+3: X			[Default]
+4: Skull		[Default]
+5: Fairy		[Default]
+6: Cap			[Default]	
+7: Roundhead		[Default]
+8: Gel			[Default]
+9: Star			[Default]
+10: Mask		[Default]
+11: Box (neutral)	[Default]
+12: Box (sleepy)	[Default]
+13: Diamond		[Default]
+14: Vampire		[Default]
+15: Shield		[Default]
+16: Castle		[Default]
+17: Roundhead (inverted)[Default]
+18: Coconut		[Default]
+19: Demon		[Default]
+20: Triangle		[Default]
+21: Box (suprised)	[Default]
+22: Diamond (inverted)
+23: Shield (inverted)
+24: Mask (powdered)
+25: Dimehead
+26: Skull (inverted)
+27: X (slim)
+28: X (advanced)
+29: Skull (gelled)
+30: Smiley (small)	[Originally from Monster Box]
+31: Fairy (inverted)
+32: Fairy (gelled)
+33: Diamond (gelled)
+34: Shield (gelled)
+35: Tombstone
+36: Gel (inverted)	[Originally from Monster Box]
+37: Skull (outlined)	[Originally from Monster Box]
+38: Gel (crossed)	[Originally from Monster Box]
+39: Box (crossed)	[Originally from Monster Box]
+40: Jelly		[Originally from Monster Box]
+41: Smiley (slim)	[Originally from Monster Box, not to be confused with Smiley (small)]
+42: {place holder}
+43: Trapezoid
+44: Triangle (silent)
+45: Sixstar
+46: Egg
+47: Roundhead (inverted alt)
+48: Cloud (ZX)
+49: Peace
+50: Orginiri
+51: Eye
+52: Cross (ZX)
+53: Castle (flag)
+54: Castle (industrial)
+55: Hex
+56: Carrot
+57: Pentgon (normal)
+58: Hexagon
+59: Hatted		[originally named Hat]
+60: Bar
+61: Moon
+62: Football
+63: Zen
+64: Sun
+65: Coin
+66: Bigface		[originally named Hugeface]
+67: Bar (round)		[originally named Roundbar]
+68: Omega
+69: Plank
+70: Mask (angry)
+71: Pharaoh		[originally named Brick]
+72: Cyclops
+73: Droplet
+74: Droplet (alt)
+75: Cap (dark)		[originally named Mushroom]
+76: Player		[originally named Copy]
+77: Player (alt)	[originally named Copy (alt)]
+78: Barrier
+79: Box (rolled)	[originally named Box (hmm)]
+80: Yen
+81: Xi
+82: Dark
+83: Pi
+84: Sick
+85: Angry
+86: Crescent
+87: Cylinder
+88: Pyramid
+89: Demon (fierce)	[originally named Demon (LAT)]
+90: Ruby		[originally named Photo]
+91: Blade		[originally named Sawblade]
+92: Ying Yang Yuan
+93: Comet
+94: Asteroid
+95: Poxhead		[originally named Fruit]
+96: Pentagram		[slighyly modified]
+97: Toad
+98: Meteor
+99: Tear
+100: Hammer
+101: Rock		[slightly modified]
+102: Amanita
+103: Gaia
+104: Chronos
+105: Chaos
+106: Joker
+107: Ram
+108: IMP
+109: IMP (alt)
+110: Knight (DMS)
+111: Knight		[originally named Knight (regular)]
+112: Soul
+113: OKTE
+114: Doom
+115: Bathead
+116: Spikehead
+117: Bush
+118: Lambda
+119: Triangle (hatted)	[alt of Lambda]
+120: Spiderbull
+121: Fishcat
+122: Watertwin
+123: Cyclops (suprised)	[originally named Cyclops (TXG4248)]
+124: Crate		[slightly modified]
+125: Crate (alt)	[slightly modified]
+126: Phi
+127: Delta		[originally named Delta (lowercase)]
+128: Martian
+129: Eldritch
+130: Eldritch (alt)
+131: Mystic		[originally named Mystic (rounded)]
+132: Cloud (drifting)	[originally named Cloud (Combak)]
+133: Buster
+134: Energy
+135: Pointy		[originally named House]
+136: Pentagram (circled)
+137: Lucifer
+138: Hooth
+139: Balloon		[originally named Balloon (Cazaam)]
+140: Hive		[originally named Beehive]
+141: Box (happy)
+142: Hypno
+143: Gem
+
+
+Credits (with original names):
+Zoshix (Trapezoid, Silent, Sixstar, Cloud [ZX], Orginiri, Cross [ZX], Castle [Industrial], Hex, Pentagon [Normal], Hexagon, Copy, Sick, Crescent, Pentagram [Normal], Hammer, Amanita, Delta [Lowercase])
+SR123 (Egg, Carrot, Copy [alt])
+Ludicrine (Roundhead [Big], Eye, Mask [Angry])
+Hankguidedude (Peace, Moon, Sun, Plank, Yen, Xi, Pi, Martian)
+Poisonshot (Castle [Flag], Hat, Bar, Football, Hugeface, Cyclops (PS), Pyramid, Comet, Asteroid, Fruit, Meteor, Rock, Soul)
+ThechosenOne (Zen)
+TheFanMaster (Coin, Droplet, Mushroom [Head], Angry, Tear)
+Caagr98 (Omega)
+Logologologol (Brick)
+Cola160 (Barrier, Target, Box [Hmm], Sawblade)
+DMSwordsMaster (Dark)
+Look-a-troopa (Cylinder, Demon [Lat], Ying Yang Yuan, Pentagram [Normal], Gaia, Chronos, Chaos, Ram, Knight [DMS], Lambda, Phi, Eldritch, Mystic [Rounded], Pentagram [Circled], Lucifer, HOOTH)
+RisingStar (Photo)
+LOL741 (Toad)
+A, Mori (Joker, Imp, Knight [Regular], OKTE, Doom, Spiderbull, Fishcat, Watertwin, Buster)
+Xanderkip (Bathead, Spikehead, Bush)
+Makarus13 (Fairy [inverted])
+TEHxGUY4248 (Cyclops [TXG4248])
+Fire InThe Hole (Crate, Crate [Alt])
+Combak (Cloud [Combak])
+Cazaam (Balloon [Cazaam], Beehive, Box [Happy], Gem, Hypno)
+
+Heads with unknown authors:
+Roundbar
