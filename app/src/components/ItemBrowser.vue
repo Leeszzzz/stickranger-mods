@@ -66,20 +66,26 @@ const catCounts = computed(() => {
   return m;
 });
 
-// Selected items, keyed by id, so the same item is not queued twice.
+// Selected items, keyed by id. In single mode the set holds at most one entry,
+// so both modes share one selection model and one confirm action.
 const selected = ref(new Set());
 const batchMode = ref(false);
 
-function toggleSelect(it) {
-  const s = new Set(selected.value);
-  if (s.has(it.id)) s.delete(it.id);
-  else s.add(it.id);
-  selected.value = s;
-}
+const selectedItems = computed(() => items.value.filter((it) => selected.value.has(it.id)));
+const singleSel = computed(() => (selectedItems.value.length === 1 ? selectedItems.value[0] : null));
 
 function onCellClick(it) {
-  if (batchMode.value) toggleSelect(it);
-  else emit('pick', it);
+  // Clicking never imports. It selects, and the toolbar's 导入 button commits --
+  // a stray click in a 1700-item grid should not write to the save file.
+  if (batchMode.value) {
+    const s = new Set(selected.value);
+    if (s.has(it.id)) s.delete(it.id);
+    else s.add(it.id);
+    selected.value = s;
+  } else {
+    // Re-clicking the selected item clears it.
+    selected.value = selected.value.has(it.id) ? new Set() : new Set([it.id]);
+  }
 }
 
 function addAllVisible() {
@@ -92,13 +98,19 @@ function clearSelection() {
   selected.value = new Set();
 }
 
-const selectedItems = computed(() => items.value.filter((it) => selected.value.has(it.id)));
-
-function commitBatch() {
+function commit() {
   if (!selectedItems.value.length) return;
-  emit('pick', selectedItems.value.slice());
+  emit('pick', batchMode.value ? selectedItems.value.slice() : selectedItems.value[0]);
   clearSelection();
 }
+
+// Leaving batch mode collapses a multi-selection to just the first item, so the
+// single-import bar never claims to import more than one thing.
+watch(batchMode, (on) => {
+  if (!on && selected.value.size > 1) {
+    selected.value = new Set([selected.value.values().next().value]);
+  }
+});
 
 function subLabel(key) {
   const s = subs.value.find((x) => x.key === key);
@@ -125,14 +137,11 @@ function subLabel(key) {
 
       <!-- level 2: sub-categories -->
       <div v-if="subs.length > 1" class="subs">
-        <button
-          class="sub" :class="{ on: subKey === '' }"
-          @click="subKey = ''"
-        >全部</button>
-        <!-- Few subs (levels, weapon forms): show them all. Many (accessory
-             families can hit 40+): collapse into a select so the panel stays
-             scannable. -->
+        <!-- Few subs (levels, weapon forms): inline chips with a 全部 reset.
+             Many (accessory families run to 46): one select, which already has
+             its own 全部 entry, so the extra button would just be noise. -->
         <template v-if="subs.length <= 12">
+          <button class="sub" :class="{ on: subKey === '' }" @click="subKey = ''">全部</button>
           <button
             v-for="s in subs" :key="s.key"
             class="sub" :class="{ on: subKey === s.key }"
@@ -140,8 +149,8 @@ function subLabel(key) {
           >{{ s.label }}<span class="sub-n">{{ s.count }}</span></button>
         </template>
         <select v-else v-model="subKey" class="sub-select">
-          <option value="">全部 {{ subs.reduce((a, s) => a + s.count, 0) }} 件</option>
-          <option v-for="s in subs" :key="s.key" :value="s.key">{{ s.label }} ({{ s.count }})</option>
+          <option value="">全部（{{ subs.reduce((a, s) => a + s.count, 0) }} 件）</option>
+          <option v-for="s in subs" :key="s.key" :value="s.key">{{ s.label }}（{{ s.count }}）</option>
         </select>
       </div>
 
@@ -159,13 +168,36 @@ function subLabel(key) {
         <template v-if="batchMode">
           <button class="mini" @click="addAllVisible">全选本页</button>
           <button class="mini" :disabled="!selected.size" @click="clearSelection">取消</button>
-          <button class="mini primary" :disabled="!selected.size" @click="commitBatch">
-            导入 {{ selected.size || '' }}
-          </button>
         </template>
         <span class="spacer"></span>
-        <span class="bag-meter" :title="'背包容量'">{{ props.bag.used }}/{{ props.bag.total }}</span>
+        <span class="bag-meter">{{ props.bag.used }}/{{ props.bag.total }}</span>
         <button class="mini danger" v-if="props.bag.used" @click="$emit('clear-bag')">清空</button>
+      </div>
+
+      <!-- Confirm bar: nothing is written until this is pressed. Shows exactly
+           what will be imported so a stray click is visible before it commits. -->
+      <div class="confirm-bar" :class="{ active: selected.size > 0 }">
+        <template v-if="batchMode">
+          <span class="cf-text">
+            <template v-if="selected.size">已选 {{ selected.size }} 件</template>
+            <template v-else>点击物品加入选择</template>
+          </span>
+          <button class="mini primary" :disabled="!selected.size" @click="commit">
+            导入 {{ selected.size || '' }} 件
+          </button>
+        </template>
+        <template v-else>
+          <ItemIcon
+            v-if="singleSel"
+            :sheet="catalog.sheet" :index="singleSel.kind" :color="singleSel.color"
+            :size="22" :frame="false"
+          />
+          <span class="cf-text" :title="singleSel ? singleSel.name : ''">
+            {{ singleSel ? singleSel.name : '点击物品以选择' }}
+            <span v-if="singleSel" class="cf-lv">Lv{{ singleSel.grade }}</span>
+          </span>
+          <button class="mini primary" :disabled="!singleSel" @click="commit">导入</button>
+        </template>
       </div>
 
       <!-- grid -->
@@ -272,6 +304,24 @@ function subLabel(key) {
 .mini.danger:hover:not(:disabled) { background: #3a2222; color: #fbb; }
 .spacer { flex: 1; }
 .bag-meter { font-size: 10.5px; color: var(--ink-faint); font-family: Consolas, monospace; }
+
+/* Confirm bar: sits directly above the grid, dimmed until something is chosen. */
+.confirm-bar {
+  flex: none;
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  background: #14171b;
+}
+.confirm-bar.active { background: #182232; border-bottom-color: var(--accent-dim); }
+.cf-text {
+  flex: 1; min-width: 0;
+  font-size: 11.5px; color: var(--ink-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.confirm-bar.active .cf-text { color: var(--ink-dim); }
+.cf-lv { margin-left: 4px; font-family: Consolas, monospace; font-size: 10px; color: var(--ink-faint); }
 
 /* ---- grid ---- */
 .grid {
