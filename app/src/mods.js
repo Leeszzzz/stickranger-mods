@@ -91,16 +91,6 @@ export const MODS = [
 
   // ------------------------------------------------------------------ extra
   {
-    id: 'vanilla-18.9',
-    title: 'SR Vanilla',
-    version: '18.9',
-    author: 'ha55ii',
-    note: '原版基线，无自带 HTML。',
-    path: 'SR Vanilla - Ha55ii/Stick Ranger.js',
-    kind: 'js',
-    tier: 'extra',
-  },
-  {
     id: 'rhc-modded-7.1',
     title: 'RHC Edition',
     version: 'Modded 7.1',

@@ -4,6 +4,7 @@ import { getMod, modLabel } from '../mods.js';
 import { GameHost } from '../lib/game-host.js';
 import { readMeta, ageText, downloadSave, readFile } from '../lib/autosave.js';
 import SaveInspector from '../components/SaveInspector.vue';
+import ItemBrowser from '../components/ItemBrowser.vue';
 
 // The game canvas, and therefore the iframe's internal viewport, is fixed at
 // this size. Everything else scales the element, never the document, so the
@@ -26,6 +27,9 @@ const state = ref(null);
 const fullscreen = ref(false);
 const savedAt = ref(null);
 const showInspector = ref(true);
+const sideTab = ref('edit');       // 'edit' | 'items'
+const catalog = ref(null);
+const pickedItem = ref(null);
 const gameScale = ref(1);
 
 let host = null;
@@ -95,6 +99,13 @@ onMounted(async () => {
     },
   });
   await host.start();
+
+  // Catalog is attached during start(); the sprite sheet measures asynchronously.
+  const cat = host.getCatalog();
+  if (cat && cat.sheet && cat.sheet.ready) {
+    await cat.sheet.ready;
+  }
+  catalog.value = cat;
 
   fitGame();
   window.addEventListener('resize', onResize);
@@ -200,6 +211,17 @@ function onPatch(patch) {
   if (res.ok) savedAt.value = Date.now();
   return res;
 }
+
+/**
+ * Clicking an item in the browser selects it for the next slot edit. Wiring to
+ * an actual write comes with the inventory screen; for now it just echoes the
+ * choice so the catalog is verifiably live.
+ */
+function onPickItem(it) {
+  pickedItem.value = it;
+  statusKind.value = 'ok';
+  statusText.value = `已选：${it.name}`;
+}
 </script>
 
 <template>
@@ -239,12 +261,28 @@ function onPatch(patch) {
         </div>
       </div>
 
-      <SaveInspector
-        v-if="showInspector"
-        :state="state"
-        :mod="mod"
-        @patch="onPatch"
-      />
+      <div v-if="showInspector" class="side-shell">
+        <div class="side-tabs">
+          <button :class="{ on: sideTab === 'edit' }" @click="sideTab = 'edit'">修改器</button>
+          <button :class="{ on: sideTab === 'items' }" @click="sideTab = 'items'">
+            物品
+            <span v-if="catalog" class="tab-n">{{ catalog.items.length }}</span>
+          </button>
+        </div>
+        <div class="side-body">
+          <SaveInspector
+            v-if="sideTab === 'edit'"
+            :state="state"
+            :mod="mod"
+            @patch="onPatch"
+          />
+          <ItemBrowser
+            v-else
+            :catalog="catalog"
+            @pick="onPickItem"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>

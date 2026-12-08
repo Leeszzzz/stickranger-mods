@@ -133,7 +133,7 @@ function fillLevel(n) { level.value = n; markDirty(); }
 </script>
 
 <template>
-  <aside class="side">
+  <aside class="inspector">
     <div class="side-head">
       <span class="t">存档修改器</span>
       <span class="spacer"></span>

@@ -1,0 +1,229 @@
+/*
+ * SRItems -- item catalog read straight out of a running mod.
+ *
+ * This is injected into the game iframe (same as sr-bridge.js) because the item
+ * table only exists as a live global. Every mod names it differently (`v`, `u`,
+ * `t`...), and some are minified while others are beautified, so the table is
+ * located by *shape* rather than by name:
+ *
+ *   entry[0] is a string  (display name)
+ *   entry[4] is a number  (kind  -> sprite tile index)
+ *   entry[5] is a number  (job   -> weapon class, 0/9 = non-weapon)
+ *
+ * Validated across every build in this repo; exactly one global matches.
+ */
+(function (global) {
+  'use strict';
+
+  // Field offsets inside an item tuple. Stable across SR generations; only the
+  // contents vary, so these are documented once here rather than per mod.
+  var F = {
+    name: 0,
+    grade: 1,
+    price: 2,
+    icon: 3,      // NOT the sprite index
+    kind: 4,      // sprite tile index AND romantic category
+    job: 5,       // 1..8 weapon classes, 9 = accessory, 0 = effect/consumable
+    color: 6,     // 0xAARRGGBB
+    type: 7,
+    atMin: 12,
+    atMax: 13,
+    agiMin: 14,
+    agiMax: 15,
+    range: 16,
+    dmgType: 34,
+    mp: 36,
+    text1: 10,
+    text2: 11,
+  };
+
+  var DMG_TYPES = ['物理', '火', '冰', '雷', '毒', '冰结'];
+
+  /**
+   * Find the item table on the game window.
+   * @returns {{name:string, table:Array}|null}
+   */
+  function locateTable(win) {
+    var names;
+    try { names = Object.getOwnPropertyNames(win); } catch (e) { return null; }
+    for (var i = 0; i < names.length; i++) {
+      var v;
+      try { v = win[names[i]]; } catch (e) { continue; }
+      if (!Array.isArray(v) || v.length < 50) continue;
+      // Skip the 4x8 stat arrays etc. by sampling for the item tuple shape.
+      var ok = 0, seen = 0;
+      for (var j = 1; j < Math.min(v.length, 80); j++) {
+        var e = v[j];
+        if (!e) continue;
+        seen++;
+        if (Array.isArray(e) && typeof e[0] === 'string' &&
+            typeof e[4] === 'number' && typeof e[5] === 'number') ok++;
+      }
+      if (seen && ok / seen > 0.9) return { name: names[i], table: v };
+    }
+    return null;
+  }
+
+  /** Normalise one raw tuple into a plain object. */
+  function parseItem(id, e) {
+    if (!e || typeof e[0] !== 'string') return null;
+    var num = function (k) { return typeof e[k] === 'number' ? e[k] : 0; };
+    return {
+      id: id,
+      name: e[F.name],
+      grade: num(F.grade),
+      price: num(F.price),
+      kind: num(F.kind),
+      job: num(F.job),
+      color: num(F.color) >>> 0,
+      type: num(F.type),
+      atMin: num(F.atMin),
+      atMax: num(F.atMax),
+      agiMin: num(F.agiMin),
+      agiMax: num(F.agiMax),
+      range: num(F.range),
+      dmgType: num(F.dmgType),
+      mp: num(F.mp),
+      text1: e[F.text1] || '',
+      text2: e[F.text2] || '',
+    };
+  }
+
+  /**
+   * Effect-only entries: kind 0, job 0, price 0. These are engine parameters
+   * (e.g. Fire Spirit's cloud), not items a player can own.
+   */
+  function isPhantom(it) {
+    return it.kind === 0 && it.job === 0 && it.price === 0;
+  }
+
+  // Category by kind, mirroring the official grouping. Order matters: the
+  // weapon/consumable checks fall through to '其他'.
+  function category(it) {
+    var k = it.kind;
+    if (k === 6) return '石头';
+    if (k === 7) return '水晶';
+    if (k === 8) return '宝石';
+    if (k === 10) return '牌子';
+    if (k === 39) return '符文';
+    if (k === 40) return '魂';
+    if (k === 63) return '皇冠';
+    if (k === 9 || (k >= 46 && k <= 59) || k === 62) return '卡片';
+    if (it.job >= 1 && it.job <= 8) return '武器';
+    if (k === 0 || k === 12) return '消耗品';
+    return '其他';
+  }
+
+  var CATEGORY_ORDER = ['武器', '石头', '水晶', '宝石', '卡片', '牌子', '符文', '魂', '皇冠', '消耗品', '其他'];
+
+  // Weapon class names, indexed by job. Mods that add classes append here.
+  var JOB_NAMES = ['—', '拳套', '剑', '弓', '法术', '法杖', '枪械', '鞭', '环'];
+
+  /**
+   * Build a catalog bound to one game window.
+   * @returns {{ok:boolean, reason?:string, items:Array, byId:Object, categories:Array, sheet:Object}}
+   */
+  function attach(win) {
+    var found = locateTable(win);
+    if (!found) return { ok: false, reason: 'item table not found' };
+
+    var items = [];       // pickable + stat entries, id order
+    var byId = {};
+    for (var i = 0; i < found.table.length; i++) {
+      var it = parseItem(i, found.table[i]);
+      if (!it) continue;
+      it.category = category(it);
+      it.phantom = isPhantom(it);
+      byId[i] = it;
+      if (!it.phantom) items.push(it);
+    }
+
+    return {
+      ok: true,
+      tableName: found.name,
+      items: items,
+      byId: byId,
+      categories: CATEGORY_ORDER,
+      jobNames: JOB_NAMES,
+      dmgTypes: DMG_TYPES,
+      sheet: spriteSheet(win),
+    };
+  }
+
+  // ------------------------------------------------------------- sprite sheet
+
+  /**
+   * Locate the mod's own item.gif and measure it.
+   *
+   * The game loads sprites with `new Image()`, which never enters the DOM, so
+   * document.images is empty. Instead we find the asset-prefix global (a string
+   * ending in '/', typically './data/' or an absolute equivalent), resolve it
+   * against the frame's base URL, and measure the sheet by loading it here.
+   *
+   * Tile count differs per mod (63 in the oldest builds, 120 in Cavern), so the
+   * sheet is measured rather than assumed. Tiles are 24x24 in one row.
+   */
+  function spriteSheet(win) {
+    // Candidates: short globals ending in '/'. The prefix name drifts between
+    // builds, so collect all and let the probe decide which one actually
+    // resolves to the sheet.
+    var prefixes = [];
+    try {
+      var names = Object.getOwnPropertyNames(win);
+      for (var i = 0; i < names.length; i++) {
+        if (names[i] === 'location' || names[i] === 'name') continue;
+        var v;
+        try { v = win[names[i]]; } catch (e) { continue; }
+        if (typeof v === 'string' && v.length <= 64 && /\/$/.test(v)) prefixes.push(v);
+      }
+    } catch (e) { /* fall through */ }
+    if (!prefixes.length) prefixes.push('./data/');
+
+    // A <base> element (present on synthesised host pages) overrides location
+    // for relative URLs, so prefer it when resolving.
+    var docBase = win.location.href;
+    try {
+      var b = win.document.querySelector('base');
+      if (b && b.href) docBase = b.href;
+    } catch (e) { /* keep location */ }
+
+    function resolve(base) {
+      try { return new URL(base + 'item.gif', docBase).href; } catch (e) { return null; }
+    }
+
+    var info = { url: null, tile: 24, tiles: 0, width: 0, height: 0, ready: null };
+
+    // Try each candidate in turn; first one that loads wins.
+    info.ready = prefixes.reduce(function (chain, base) {
+      return chain.then(function (settled) {
+        if (settled) return settled;
+        var url = resolve(base);
+        if (!url) return null;
+        return new Promise(function (done) {
+          var im = new win.Image();
+          im.onload = function () {
+            if (!im.naturalWidth) return done(null);
+            info.url = url;
+            info.width = im.naturalWidth;
+            info.height = im.naturalHeight;
+            info.tiles = Math.floor(im.naturalWidth / 24);
+            done(info);
+          };
+          im.onerror = function () { done(null); };
+          im.src = url;
+        });
+      });
+    }, Promise.resolve(null));
+
+    return info;
+  }
+
+  global.SRItems = {
+    attach: attach,
+    locateTable: locateTable,
+    category: category,
+    CATEGORY_ORDER: CATEGORY_ORDER,
+    JOB_NAMES: JOB_NAMES,
+    DMG_TYPES: DMG_TYPES,
+  };
+})(window);

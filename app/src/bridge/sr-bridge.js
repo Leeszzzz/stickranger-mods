@@ -104,9 +104,15 @@
       W + ',' + W + 'e\\[b\\+\\+\\]' + W + '=' + W + N + '\\[c\\]' + W + '>>' + W + '6' + W + '&' + W + '63'));
     if (m) { put('vit', m[1]); put('str', m[2]); put('dex', m[3]); put('mag', m[4]); }
 
-    // equipment / inventory triple
-    m = encSrc.match(new RegExp('for' + W + '\\(\\s*c' + W + '=' + W + N + W + ';' + W + 'c' + W + '<' + W + '[A-Za-z_$][\\w$]*' + W + '\\+' + W + '4' + W + ';' + W + 'c\\+\\+' + W + '\\)' + W + 'e\\[b\\+\\+\\]' + W + '=' + W + N + '\\[c\\]'));
-    if (m) { put('equipStart', m[1]); put('item', m[2]); }
+    // equipment / inventory triple: item id, sub-slot 1, sub-slot 2
+    m = encSrc.match(new RegExp(
+      'for' + W + '\\(\\s*c' + W + '=' + W + N + W + ';' + W + 'c' + W + '<' + W + '[A-Za-z_$][\\w$]*' + W + '\\+' + W + '4' + W + ';' + W + 'c\\+\\+' + W + '\\)' +
+      W + 'e\\[b\\+\\+\\]' + W + '=' + W + N + '\\[c\\]' + W + '>>' + W + '6' + W + '&' + W + '63' + W + ',' +
+      W + 'e\\[b\\+\\+\\]' + W + '=' + W + '[A-Za-z_$][\\w$]*\\[c\\]' + W + '>>' + W + '0' + W + '&' + W + '63' + W + ',' +
+      W + 'e\\[b\\+\\+\\]' + W + '=' + W + N + '\\[c\\]' + W + '>>' + W + '6' + W + '&' + W + '63' + W + ',' +
+      W + 'e\\[b\\+\\+\\]' + W + '=' + W + '[A-Za-z_$][\\w$]*\\[c\\]' + W + '>>' + W + '0' + W + '&' + W + '63' + W + ',' +
+      W + 'e\\[b\\+\\+\\]' + W + '=' + W + N + '\\[c\\]' + W + '>>' + W + '6' + W + '&' + W + '63'));
+    if (m) { put('equipStart', m[1]); put('item', m[2]); put('sub1', m[3]); put('sub2', m[4]); }
 
     return f;
   }
@@ -219,7 +225,41 @@
       cls: f.class ? arr(f.class, 8) : new Array(8).fill(0),
       hp: f.hp ? arr(f.hp, 8) : new Array(8).fill(0),
       stage: Number(w[f.stage]) || 0,
+      // Equipment slots 4..7 (main, sub1, sub2 per character) and the bag.
+      items: f.item ? readItems(ad) : null,
     };
+  }
+
+  /**
+   * Read equipment + inventory.
+   *
+   * The game keeps three parallel arrays over one index space:
+   *   item[i]  item id        (0 = empty)
+   *   sub1[i]  sub-slot 1 id  (gems/cards)  -- also the bag "grade" field
+   *   sub2[i]  sub-slot 2 id
+   *
+   * 4..7 are the four characters, 16..40 the 25 bag slots.
+   */
+  function readItems(ad) {
+    var w = ad.win, f = ad.fields;
+    var ids = w[f.item];
+    if (!ids) return null;
+    var g1 = f.sub1 ? w[f.sub1] : null;
+    var g2 = f.sub2 ? w[f.sub2] : null;
+
+    var out = { equip: [], bag: [] };
+    for (var c = 0; c < 4; c++) {
+      var i = 4 + c;
+      out.equip.push({
+        main: Number(ids[i]) || 0,
+        sub1: g1 ? (Number(g1[i]) || 0) : 0,
+        sub2: g2 ? (Number(g2[i]) || 0) : 0,
+      });
+    }
+    for (var s = 16; s <= 40; s++) {
+      out.bag.push({ id: Number(ids[s]) || 0, grade: g1 ? (Number(g1[s]) || 0) : 0 });
+    }
+    return out;
   }
 
   // Point conservation: sum of all skill points plus every stat, over eight

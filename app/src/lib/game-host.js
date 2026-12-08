@@ -2,9 +2,9 @@
  * GameHost: owns one mod's iframe and the bridge attached to it.
  *
  * Responsibilities
- *  - load the mod's entry file (or synthesise a host page for builds that ship
- *    only a .js, like Vanilla)
- *  - inject sr-bridge.js into the game document once the game globals exist
+ *  - load the mod's own HTML page into the frame
+ *  - inject sr-bridge.js / sr-items.js into the game document once its globals
+ *    exist
  *  - restore the autosave right after load, so the player never has to press Set
  *  - poll for state changes and persist them
  *
@@ -17,31 +17,20 @@
 import { modUrl } from '../mods.js';
 import { loadSave, writeSave } from './autosave.js';
 
-// Bridge source, fetched once and cached. It must be evaluated inside the game
-// document, so it is kept as text rather than imported as a module.
-let bridgeSrcPromise = null;
-function bridgeSource() {
-  if (!bridgeSrcPromise) {
-    bridgeSrcPromise = fetch(new URL('../bridge/sr-bridge.js', import.meta.url))
-      .then((r) => {
-        if (!r.ok) throw new Error('bridge fetch failed: ' + r.status);
-        return r.text();
-      });
+// Bridge sources, fetched once and cached. They must be evaluated inside the
+// game document, so they are kept as text rather than imported as modules.
+const _srcCache = new Map();
+function bridgeSource(file) {
+  if (!_srcCache.has(file)) {
+    _srcCache.set(file, fetch(new URL(`../bridge/${file}`, import.meta.url)).then((r) => {
+      if (!r.ok) throw new Error(`${file} fetch failed: ${r.status}`);
+      return r.text();
+    }));
   }
-  return bridgeSrcPromise;
+  return _srcCache.get(file);
 }
 
 // Inline shim injected into the game document ahead of the game's own scripts.
-/** Minimal host page for builds that ship only a .js (Vanilla). */
-function vanillaHost(absJs) {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8">
-<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
-</head><body>
-<canvas id="cv" width="512" height="384"></canvas>
-<script src="${absJs}"><\/script>
-<script>Init("1",1,0);<\/script>
-</body></html>`;
-}
 
 export class GameHost {
   /**
@@ -105,29 +94,15 @@ export class GameHost {
    * Load the mod into the frame.
    *
    * The iframe navigates to the mod's own HTML -- the path the game was written
-   * for, and the only one that reliably runs every build. Builds that ship only
-   * a .js (Vanilla) get a synthesised host page.
-   *
-   * Audio failures are handled separately (see the unhandledrejection guard in
-   * the launcher) rather than by rewriting the document, because document.write
-   * proved racy against the game's own init.
+   * for, and the only one that runs reliably. Every build in the catalog ships
+   * its own HTML; there is no synthesised host page.
    */
   loadDocument() {
     const url = modUrl(this.mod);
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       const done = () => resolve();
+      // Safety net: a slow mod (60 MB of audio) should not block the UI forever.
       const timer = setTimeout(done, 15000);
-
-      if (this.mod.kind === 'js') {
-        const doc = this.iframe.contentDocument;
-        doc.open();
-        doc.write(vanillaHost(url));
-        doc.close();
-        clearTimeout(timer);
-        resolve();
-        return;
-      }
-
       this.iframe.addEventListener('load', () => { clearTimeout(timer); done(); }, { once: true });
       this.iframe.src = url;
     });
@@ -155,13 +130,28 @@ export class GameHost {
 
   async attachBridge() {
     const w = this.win;
-    const src = await bridgeSource();
-    // eval inside the game document so SRBridge lands on the game's window
-    w.eval(src);
+
+    const [bridgeCode, itemsCode] = await Promise.all([
+      bridgeSource('sr-bridge.js'),
+      bridgeSource('sr-items.js'),
+    ]);
+    // eval inside the game document so the bridges land on the game's window
+    w.eval(bridgeCode);
+    w.eval(itemsCode);
+
     const ad = w.SRBridge.attach(w);
     if (!ad.ok) throw new Error(ad.reason);
     this.bridge = w.SRBridge;
     this.adapter = ad;
+
+    // The item catalog is optional: if a build's table can't be located the
+    // editor simply loses the inventory tab instead of failing outright.
+    try {
+      const cat = w.SRItems.attach(w);
+      this.catalog = cat.ok ? cat : null;
+    } catch (e) {
+      this.catalog = null;
+    }
   }
 
   // ------------------------------------------------------------ autosave
@@ -246,6 +236,11 @@ export class GameHost {
       st.frozen = this.bridge.isFrozen(this.adapter);
       this.hooks.onState && this.hooks.onState(st);
     } catch (e) { /* transient during load */ }
+  }
+
+  /** Item catalog + sprite sheet metadata, once the bridge has attached. */
+  getCatalog() {
+    return this.catalog || null;
   }
 
   // ------------------------------------------------------------- commands
