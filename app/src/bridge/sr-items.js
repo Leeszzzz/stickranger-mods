@@ -97,9 +97,21 @@
     return it.kind === 0 && it.job === 0 && it.price === 0;
   }
 
-  // Category by kind, mirroring the official grouping. Order matters: the
-  // weapon/consumable checks fall through to '其他'.
+  /**
+   * Category, mirroring the official grouping.
+   *
+   * Three passes, in order:
+   *   1. weapons        job>=1 with an attack range -- includes mod classes at 10+
+   *   2. canonical kind the vanilla table's kind codes still work, and mods keep
+   *                     using them for their own copies of those items
+   *   3. type           mods that mint new kinds (Cavern uses 107/108 for its own
+   *                     stones) still keep the vanilla `type` code, so it is the
+   *                     fallback that reunites them with their family
+   * Anything left is genuinely mod-specific → 模组物品.
+   */
   function category(it) {
+    if (isWeapon(it)) return '武器';
+
     var k = it.kind;
     if (k === 6) return '石头';
     if (k === 7) return '水晶';
@@ -109,30 +121,100 @@
     if (k === 40) return '魂';
     if (k === 63) return '皇冠';
     if (k === 9 || (k >= 46 && k <= 59) || k === 62) return '卡片';
-    if (it.job >= 1 && it.job <= 8) return '武器';
     if (k === 0 || k === 12) return '消耗品';
-    return '其他';
+
+    // Kind is a mod invention; the type code may still identify the family.
+    var byType = CATEGORY_BY_TYPE[it.type];
+    if (byType) return byType;
+
+    return '模组物品';
   }
 
-  var CATEGORY_ORDER = ['武器', '石头', '水晶', '宝石', '卡片', '牌子', '符文', '魂', '皇冠', '消耗品', '其他'];
+  /**
+   * type → category, for mod items that use a novel kind.
+   *
+   * Derived from the vanilla table where kind and type agree: stones are type
+   * 1..5, crystals 6..10, jewels 13..20/53/61, medals 33..36, charms 38..40,
+   * souls 48, dusts 49, accumulators 50..52, and the effect cards 11..12 /
+   * 21..32 / 37 / 42..47 / 54..62.
+   *
+   * Deliberately incomplete: only ranges that are unambiguous in the data are
+   * mapped, so anything else stays in 模组物品 rather than being miscategorised.
+   */
+  var CATEGORY_BY_TYPE = (function () {
+    var m = {};
+    // Stones: type 1..5
+    [1, 2, 3, 4, 5].forEach(function (t) { m[t] = '石头'; });
+    // Crystals: type 6..10
+    [6, 7, 8, 9, 10].forEach(function (t) { m[t] = '水晶'; });
+    // Jewels: type 13..20, 53, 61
+    [13, 14, 15, 16, 17, 18, 19, 20, 53, 61].forEach(function (t) { m[t] = '宝石'; });
+    // Medals: 33..36, 64
+    [33, 34, 35, 36, 64].forEach(function (t) { m[t] = '牌子'; });
+    // Charms: 38..40
+    [38, 39, 40].forEach(function (t) { m[t] = '符文'; });
+    // Souls / spirits: 48, 41
+    m[48] = '魂';
+    m[41] = '魂';
+    // Dusts and accumulators are mod-only concepts with no vanilla family; they
+    // live in 模组物品 by design, but keep the codes documented here so the set
+    // of "unknown" items stays meaningful: 49 = dust, 50..52 = accumulator.
+    // Cards: self-cards and effect cards
+    [11, 12, 21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 37,
+     42, 43, 44, 45, 46, 47, 54, 55, 56, 57, 58, 59, 60, 62].forEach(function (t) { m[t] = '卡片'; });
+    // Crowns
+    m[65] = '皇冠';
+    m[67] = '皇冠';
+    m[68] = '皇冠';
+    return m;
+  })();
 
-  // Weapon class names, indexed by job. Mods that add classes append here.
+  // '模组物品' is last: it is the catch-all for things a mod invented that do not
+  // fit the canonical kinds (new accessories, dusts, accumulators...).
+  var CATEGORY_ORDER = ['武器', '石头', '水晶', '宝石', '卡片', '牌子', '符文', '魂', '皇冠', '消耗品', '模组物品'];
+
+  // Weapon class names. Mods add classes at job>=10, so this list only covers
+  // the canonical eight; sr-items discovers extra jobs from the data itself.
   var JOB_NAMES = ['—', '拳套', '剑', '弓', '法术', '法杖', '枪械', '鞭', '环'];
 
   /**
-   * Build the sub-categories for one category.
+   * Is this entry a weapon?
    *
-   * Mods reuse `kind` far beyond the canonical range -- Cavern defines 115 kinds
-   * where vanilla had ~40 -- so a fixed table cannot cover them. Instead:
+   * Not just `job 1..8`: mods bolt new classes on at job 10+. What actually
+   * separates a weapon from an accessory is that weapons carry an attack range
+   * (atMin/atMax at 12/13) and an AGI window, while accessories describe a
+   * percentage effect in text instead.
    *
-   *   武器   sub-divide by job (weapon form); these are the player's real axes
-   *   其他   sub-divide by kind; each kind is one accessory family (all 8
-   *          levels of "Quick's Card" share a kind and a sprite tile)
-   *   rest   one kind per category, so sub-divide by grade (item level)
-   *
-   * A kind's label comes from its lowest-grade member, which is the base item
-   * ("Quick's Card" rather than "Quick's Card 7").
+   * Job 9 is the canonical "not a weapon" sentinel; job 0 is an engine effect.
    */
+  function isWeapon(it) {
+    if (it.job === 9 || it.job === 0) return false;
+    if (it.atMax > 0 || it.atMin > 0) return true;
+    // A few starter weapons have 0 AT but still set the AGI window.
+    return it.agiMax > 0 && it.job >= 1;
+  }
+
+  /**
+   * Name a weapon class.
+   *
+   * job 1..8 have canonical names. Mods add classes at 10+ and the game data
+   * carries no name for them, so derive one from the items: the lowest-level
+   * member is the starter weapon and reads as a clean label ("Feather Hammer").
+   */
+  function jobLabel(job, sampleItems) {
+    if (job >= 1 && job <= 8) return JOB_NAMES[job];
+    if (sampleItems && sampleItems.length) {
+      var pool = sampleItems.slice().sort(function (a, b) { return a.grade - b.grade; });
+      for (var i = 0; i < pool.length; i++) {
+        var n = pool[i].name.trim();
+        // Later tiers carry a trailing digit ("Fire Sword 2"); the base one does not.
+        if (n && !/\d$/.test(n)) return n;
+      }
+      return pool[0].name.trim();
+    }
+    return '职业 ' + job;
+  }
+
   function buildSubcategories(items) {
     var byCat = {};
     for (var i = 0; i < items.length; i++) {
@@ -146,16 +228,18 @@
       var subs;
 
       if (cat === '武器') {
-        // One entry per weapon form actually present.
+        // One entry per weapon class actually present.
         var byJob = {};
         list.forEach(function (it) {
-          if (it.job >= 1 && it.job <= 8) (byJob[it.job] = byJob[it.job] || []).push(it);
+          if (it.job >= 1) (byJob[it.job] = byJob[it.job] || []).push(it);
         });
         subs = Object.keys(byJob).map(function (j) {
-          return { key: 'job:' + j, label: JOB_NAMES[+j], count: byJob[j].length };
-        }).sort(function (a, b) { return a.key.localeCompare(b.key); });
+          return { key: 'job:' + j, label: jobLabel(+j, byJob[j]), count: byJob[j].length };
+        }).sort(function (a, b) {
+          return parseInt(a.key.slice(4), 10) - parseInt(b.key.slice(4), 10);
+        });
 
-      } else if (cat === '其他') {
+      } else if (cat === '模组物品') {
         // Each kind is a family; label it with the base member's name.
         var byKind = {};
         list.forEach(function (it) { (byKind[it.kind] = byKind[it.kind] || []).push(it); });
