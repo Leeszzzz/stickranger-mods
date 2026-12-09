@@ -96,7 +96,6 @@ const cap = computed(() => (props.state && props.state.cap != null ? props.state
 const levelLimit = computed(() => (cap.value != null ? Math.min(99, cap.value + 12) : 99));
 
 const poolOf = (i) => Number(skill.value[i]) || 0;
-const poolLeft = computed(() => poolOf(slot.value));
 
 function markDirty() { dirty.value = true; }
 
@@ -228,9 +227,6 @@ function respecAll() {
             <NumField v-model="stats[k][slot]" compact :min="0" :max="196" @update:model-value="markDirty" />
           </div>
         </div>
-        <p class="hint">
-          本角色剩余 {{ poolLeft }} 点可分配（加一点属性扣一点）。
-        </p>
       </div>
 
       <!-- budget -->
