@@ -652,16 +652,23 @@
    * only these bits is exactly the operation the game itself performs on a
    * clear.
    *
-   * Names are *not* on `window` (they live in a closure), so a build-time
-   * sidecar `sr-stages.json` beside the entry page supplies them. Without it the
-   * rows fall back to numbered labels, which is still usable.
+   * Names and the map topology are not on `window` (they live in a closure), so
+   * a build-time sidecar `sr-stages.json` beside the entry page supplies both.
+   * Its `map` array is the game's own table: one `[x, y, type, nextA, nextB]`
+   * per stage, where x/y are 8px canvas coordinates and nextA/nextB are the
+   * stage indices that stage opens. That is what makes a bonus stage like
+   * "Grassland 8" appear off "Grassland 3" rather than as a chapter of its own.
    *
-   * @param {string[]} [names] stage names from the sidecar, index-aligned
-   * @returns {{ok:boolean, stages:Array, chapters:Array, total:number}}
+   * @param {{names?:string[], map?:Array}} [sidecar]
+   * @returns {{ok:boolean, stages:Array, map:Array|null, total:number}}
    */
-  function readStages(ad, names) {
+  function readStages(ad, sidecar) {
     var g = ad.guards || {}, w = ad.win;
-    if (!g.stageBits || !w[g.stageBits]) return { ok: false, stages: [], chapters: [], total: 0 };
+    if (!g.stageBits || !w[g.stageBits]) {
+      return { ok: false, stages: [], map: null, total: 0 };
+    }
+    var names = sidecar && sidecar.names;
+    var topo = sidecar && sidecar.map;
     var bits = w[g.stageBits];
     var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
     // The bit array is allocated larger than the book (200 slots vs 190 stages
@@ -679,6 +686,7 @@
     for (var i = 0; i < count; i++) {
       var state = Number(bits[i]) || 0;
       var name = (names && names[i]) ? names[i] : ('关卡 ' + (i + 1));
+      var row = (topo && topo[i]) ? topo[i] : null;
       stages.push({
         index: i,
         name: name,
@@ -686,6 +694,11 @@
         state: state,
         unlocked: (state & unlockedBit) !== 0,
         cleared: (state & clearedBit) !== 0,
+        // Map placement + the stages this one opens.
+        x: row ? row[0] : 0,
+        y: row ? row[1] : 0,
+        type: row ? row[2] : 0,
+        next: row ? [row[3], row[4]].filter(function (v) { return v > 0; }) : [],
       });
     }
 
@@ -693,41 +706,13 @@
       ok: true,
       total: count,
       stages: stages,
-      chapters: groupChapters(stages),
+      map: topo ? stages : null,
       flags: {
         unlocked: unlockedBit,
         cleared: clearedBit,
         purchasable: g.purchasableBit || 4,
       },
     };
-  }
-
-  /**
-   * Group stages into chapters the way the game's own book does.
-   *
-   * Stage names follow "Family N" ("Grassland 1".."Grassland 7") or are unique
-   * place names ("Castle", "Oasis"). A run of the same family becomes one
-   * chapter; a unique name is its own. This matches the book layout closely
-   * enough that the numbers on screen mean the same thing the game means.
-   */
-  function groupChapters(stages) {
-    var family = function (n) {
-      return String(n).replace(/\s+[0-9]+$/, '').trim();
-    };
-
-    var out = [];
-    var cur = null;
-    for (var i = 0; i < stages.length; i++) {
-      var s = stages[i], fam = family(s.name);
-      if (cur && cur.name === fam) {
-        cur.to = i;
-        cur.stages.push(s);
-      } else {
-        cur = { name: fam, from: i, to: i, stages: [s] };
-        out.push(cur);
-      }
-    }
-    return out;
   }
 
   /** Highest monster level per stage; 0 where a table is unavailable. */
@@ -753,31 +738,80 @@
   }
 
   /**
-   * Set the unlock/clear bits for a range of stages.
+   * Apply an explicit set of stages to mark cleared, and verify it loads.
    *
-   * Writing the same bits a real win writes can never violate the guard: it
-   * only *raises* the level cap it derives, and the conservation checks are
-   * unrelated to stage progress. `cleared` implies `unlocked`, so a request for
-   * "cleared" also sets the unlocked bit -- the game always sets both.
+   * This is what the map panel uses: it computes the shortest path from the
+   * player's furthest cleared stage to the target and passes just those
+   * indices, so a branch sitting next to the path is left alone.
    *
-   * @param {{from:number,to:number,cleared?:boolean}} range
-   * @returns {{ok:boolean, changed:number, warnings:string[]}}
+   * Two invariants are enforced here rather than trusted from the caller:
+   *   * bits only ever gain flags -- a stage already cleared is never reset, so
+   *     the player cannot "un-progress" by picking an earlier target;
+   *   * the result must actually load. Builds whose stage table is shorter than
+   *     their stage count throw on a high cleared index, so indices are added
+   *     one at a time (in order) and the first that fails stops the run.
+   *
+   * @param {number[]} indices stage indices to mark cleared
+   * @param {{total?:number}} [opts]
+   * @returns {{ok:boolean, changed:number, applied:number[], blocked:number|null,
+   *            warnings:string[]}}
    */
+  function applyStageSet(ad, indices, opts) {
+    var g = ad.guards || {}, w = ad.win;
+    if (!g.stageBits || !w[g.stageBits]) {
+      return { ok: false, changed: 0, applied: [], blocked: null, warnings: ['该模组没有关卡位图字段'] };
+    }
+    var bits = w[g.stageBits];
+    var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
+    if (opts && opts.total && opts.total < count) count = opts.total;
+    var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
+    var clearedBit = (typeof g.clearedBit === 'number' && g.clearedBit) ? g.clearedBit : 2;
+
+    // Only indices that are inside the book and not already cleared.
+    var want = [];
+    var seen = {};
+    (indices || []).forEach(function (v) {
+      var i = Math.round(v);
+      if (!(i >= 0 && i < count)) return;
+      if (seen[i]) return;
+      seen[i] = true;
+      if (((Number(bits[i]) || 0) & clearedBit) === 0) want.push(i);
+    });
+    want.sort(function (a, b) { return a - b; });
+
+    var warnings = [];
+    var applied = [];
+    var changed = 0;
+    var blocked = null;
+
+    for (var k = 0; k < want.length; k++) {
+      var i = want[k];
+      var before = Number(bits[i]) || 0;
+      bits[i] = before | clearedBit | unlockedBit;   // cleared implies unlocked
+      if (canLoad(ad)) {
+        applied.push(i);
+        if (bits[i] !== before) changed++;
+      } else {
+        // This build cannot represent that stage as cleared. Undo and stop:
+        // every later index is at least as risky.
+        bits[i] = before;
+        blocked = i;
+        warnings.push('第 ' + (i + 1) + ' 关起无法标记通关（该模组关卡表短于关卡数）');
+        break;
+      }
+    }
+
+    var res = applySave(ad, freshSave(ad));
+    if (!res.ok) warnings.push('存档回写失败：' + res.reason);
+    return { ok: res.ok, changed: changed, applied: applied, blocked: blocked, warnings: warnings };
+  }
+
   /**
-   * Mark stages as reached, the way playing through them would.
+   * Mark a contiguous run of stages as reached.
    *
-   * Every build's decoder walks `ve` and, for each cleared stage, reads the
-   * stage table at that index (`ye[e][3]`). Some builds ship a stage table
-   * shorter than the stage count -- Moon Mod, for instance, has 100 stages but
-   * a 4-entry table -- so setting the cleared bit on a high index makes the
-   * game's own load path throw. That bug is in the mod, not here, but it means
-   * a bulk write can produce a save the game will not load.
-   *
-   * So cleared bits are written incrementally and verified: after each one the
-   * save is encoded and decoded back into a scratch check. The moment a stage
-   * refuses to round-trip, everything from it upward is left *unlocked only*.
-   * Unlocked bits are safe everywhere: the decoder's stage-table walk keys off
-   * the cleared bit, so touching only the unlock bit never enters that path.
+   * Kept for the coarse "advance to here" action; the map panel uses
+   * applyStageSet so a branch beside the path is not swept in. Same guarantee as
+   * there: flags only ever accumulate, and every write is verified.
    *
    * @param {{from:number, to:number, cleared?:boolean, total?:number}} range
    * @returns {{ok:boolean, changed:number, clearedTo:number, warnings:string[]}}
@@ -791,68 +825,29 @@
     var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
     if (range.total && range.total < count) count = range.total;
     var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
-    var clearedBit = (typeof g.clearedBit === 'number' && g.clearedBit) ? g.clearedBit : 2;
 
     var from = Math.max(0, Math.round(range.from) || 0);
     var to = Math.min(count - 1, Math.round(range.to));
     if (!(to >= from)) return { ok: false, changed: 0, clearedTo: -1, warnings: ['关卡范围无效'] };
 
-    var warnings = [];
-    var changed = 0;
-    var i;
+    if (range.cleared) {
+      var idx = [];
+      for (var j = from; j <= to; j++) idx.push(j);
+      var r = applyStageSet(ad, idx, { total: count });
+      var last = r.applied.length ? r.applied[r.applied.length - 1] : -1;
+      return { ok: r.ok, changed: r.changed, clearedTo: last, warnings: r.warnings };
+    }
 
-    // Pass 1: unlock everything requested. Always safe.
-    for (i = from; i <= to; i++) {
+    // Unlock-only: never lowers anything, and unlock bits are always safe.
+    var changed = 0;
+    for (var i = from; i <= to; i++) {
       var b0 = Number(bits[i]) || 0;
       if ((b0 | unlockedBit) !== b0) { bits[i] = b0 | unlockedBit; changed++; }
     }
-
-    var clearedTo = -1;
-    if (range.cleared) {
-      // Baseline: the stage bits as they were before any cleared bit is set.
-      var orig = [];
-      for (i = from; i <= to; i++) orig.push(Number(bits[i]) || 0);
-
-      // Apply "cleared up to k" for a given k, into the live array.
-      var setClearedTo = function (k) {
-        for (var j = from; j <= to; j++) {
-          bits[j] = (j <= k) ? (orig[j - from] | clearedBit) : orig[j - from];
-        }
-      };
-
-      // A build whose stage table is shorter than its stage count throws while
-      // loading such a save. Binary-search the highest index that loads, which
-      // costs ~log2(n) real load attempts instead of one per stage.
-      var lo = from, hi = to, best = -1;
-      while (lo <= hi) {
-        var mid = (lo + hi) >> 1;
-        setClearedTo(mid);
-        if (canLoad(ad)) { best = mid; lo = mid + 1; }
-        else { hi = mid - 1; }
-      }
-      // Note: canLoad reloads on success, which overwrites `bits` -- so the
-      // final settle below must run after the last probe, not read from it.
-      setClearedTo(best);
-
-      if (best >= from && best < to) {
-        warnings.push('第 ' + (best + 2) + ' 关及之后无法标记通关（该模组关卡表短于关卡数），已保留为仅解锁');
-      }
-      if (best < from) {
-        warnings.push('该模组关卡表过短，无法标记通关，已保留为仅解锁');
-      }
-
-      // Count what the settled state changes relative to the starting bits.
-      for (i = from; i <= to; i++) {
-        if ((Number(bits[i]) || 0) !== orig[i - from]) changed++;
-      }
-      clearedTo = best;
-    }
-
-    // The final unfreeze: the last canLoad may have left the game mid-probe, so
-    // apply the settled state once more for real.
     var applied = applySave(ad, freshSave(ad));
+    var warnings = [];
     if (!applied.ok) warnings.push('存档回写失败：' + applied.reason);
-    return { ok: applied.ok, changed: changed, clearedTo: clearedTo, warnings: warnings };
+    return { ok: applied.ok, changed: changed, clearedTo: -1, warnings: warnings };
   }
 
   /**
@@ -990,6 +985,7 @@
     respec: respec,
     readStages: readStages,
     unlockStages: unlockStages,
+    applyStageSet: applyStageSet,
     isFrozen: isFrozen,
     maxUnlockedMonsterLevel: maxUnlockedMonsterLevel,
     totalPoints: totalPoints,

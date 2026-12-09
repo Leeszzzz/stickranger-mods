@@ -38,6 +38,24 @@ const gameScale = ref(1);
 let host = null;
 let ro = null;
 
+/**
+ * Pull a fresh stage book while a read is not already in flight.
+ *
+ * Everything that can change progress funnels through here (autosave ticks,
+ * imports, patches, map commits), so a single in-flight guard keeps a burst of
+ * ticks from queueing redundant reads.
+ */
+let stageReads = 0;
+async function refreshStageBook() {
+  if (!host || stageReads) return;
+  stageReads++;
+  try {
+    stageBook.value = await host.stages();
+  } finally {
+    stageReads--;
+  }
+}
+
 const missingMod = computed(() => !mod);
 
 /**
@@ -99,6 +117,9 @@ onMounted(async () => {
     },
     onSaved() {
       savedAt.value = Date.now();
+      // The save changed, so stage progress may have too: the player can beat a
+      // stage inside the game, which only shows up on the next tick otherwise.
+      refreshStageBook();
     },
   });
   await host.start();
@@ -110,7 +131,7 @@ onMounted(async () => {
   }
   catalog.value = cat;
   bagState.value = host.bagUsage();
-  stageBook.value = await host.stages();
+  await refreshStageBook();
 
   fitGame();
   window.addEventListener('resize', onResize);
@@ -208,6 +229,13 @@ async function importSave(ev) {
   const res = host.loadExternal(str);
   statusKind.value = res.ok ? 'ok' : 'bad';
   statusText.value = res.ok ? '存档已导入' : '导入失败：' + res.reason;
+  if (res.ok) {
+    // The imported save replaces every field, including stage progress; pull a
+    // fresh book now rather than waiting for the next autosave tick.
+    savedAt.value = Date.now();
+    await refreshStageBook();
+    bagState.value = host.bagUsage();
+  }
 }
 
 function onPatch(patch) {
@@ -224,12 +252,23 @@ function onRespec() {
   return res;
 }
 
-async function onUnlockStages(range) {
+function onUnlockStages(range) {
   if (!host) return { ok: false, changed: 0, warnings: ['未就绪'] };
   const res = host.unlockStages(range);
   if (res.ok) {
     savedAt.value = Date.now();
-    stageBook.value = await host.stages();
+    refreshStageBook();
+  }
+  return res;
+}
+
+/** Shortest-path advance: clear exactly these stages. */
+function onStageSet(indices) {
+  if (!host) return { ok: false, changed: 0, applied: [], warnings: ['未就绪'] };
+  const res = host.applyStageSet(indices);
+  if (res.ok) {
+    savedAt.value = Date.now();
+    refreshStageBook();
   }
   return res;
 }
@@ -341,6 +380,7 @@ function onClearBag() {
             v-else
             :stages="stageBook"
             @unlock="onUnlockStages"
+            @stage-set="onStageSet"
           />
         </div>
       </div>

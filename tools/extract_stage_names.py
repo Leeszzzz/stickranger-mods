@@ -140,6 +140,67 @@ def extract_stages(path):
     return best
 
 
+# ---------------------------------------------------------------- topology
+
+# A stage row in the game's map table looks like
+#   [x, y, type, nextA, nextB]
+# x/y are 8-pixel map coordinates; type 0 = normal, 1 = boss/teleport node;
+# nextA/nextB are the stage indices this stage opens (<=0 means none).
+ROW_RE = re.compile(
+    r'\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]'
+)
+
+MAP_X_MAX = 512     # the map canvas is 512x384 at 8px per tile
+MAP_Y_MAX = 400
+
+
+def extract_topology(path, stage_count):
+    """
+    Return one [x, y, type, nextA, nextB] row per stage, in index order.
+
+    The table is found by *shape*, not by name: it is the run of 5-number rows
+    whose first two columns fall inside the map canvas and whose row count
+    matches the stage count. That run is what the game itself walks to draw the
+    connecting lines and to decide which stage a win unlocks.
+    """
+    try:
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            text = fh.read()
+    except OSError:
+        return None
+
+    rows = []
+    for m in ROW_RE.finditer(text):
+        x, y, t, a, b = (int(g) for g in m.groups())
+        rows.append((x, y, t, a, b))
+
+    if not rows:
+        return None
+
+    # Keep the longest window whose coordinates are plausible map positions.
+    best = []
+    cur = []
+    for row in rows:
+        x, y = row[0], row[1]
+        if 0 <= x <= MAP_X_MAX and 0 <= y <= MAP_Y_MAX:
+            cur.append(row)
+        else:
+            if len(cur) > len(best):
+                best = cur
+            cur = []
+    if len(cur) > len(best):
+        best = cur
+
+    if len(best) < stage_count:
+        return None
+
+    # Trim to the stage count from the start: the name list and the table are
+    # generated together, so row i is stage i.
+    best = best[:stage_count]
+    return [list(r) for r in best]
+
+
+
 def main():
     written = 0
     skipped = []
@@ -152,25 +213,33 @@ def main():
             continue
 
         stages = None
+        src_path = None
         for path in sibling_scripts(entry):
             got = extract_stages(path)
             if got:
-                stages = got
+                stages, src_path = got, path
                 break
 
         if not stages:
             skipped.append((os.path.relpath(entry, MODS), 'no stage list'))
             continue
 
+        topo = extract_topology(src_path, len(stages))
+
         out = os.path.join(os.path.dirname(entry), 'sr-stages.json')
         if seen_dirs.get(out):
             print(f'{len(stages):4d} stages  {os.path.relpath(out, MODS)}  (shared)')
             continue
 
+        payload = {'names': stages}
+        if topo:
+            # [x, y, type, nextA, nextB] per stage; the map draws from this.
+            payload['map'] = topo
         with open(out, 'w', encoding='utf-8') as fh:
-            json.dump({'names': stages}, fh, ensure_ascii=False, separators=(',', ':'))
+            json.dump(payload, fh, ensure_ascii=False, separators=(',', ':'))
         seen_dirs[out] = True
-        print(f'{len(stages):4d} stages  {os.path.relpath(out, MODS)}')
+        mark = 'map' if topo else 'names only'
+        print(f'{len(stages):4d} stages  {mark:9}  {os.path.relpath(out, MODS)}')
         written += 1
 
     print(f'\n{written} sidecars written')
