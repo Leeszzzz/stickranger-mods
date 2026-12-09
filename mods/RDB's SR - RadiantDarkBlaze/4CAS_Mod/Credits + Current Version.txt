@@ -1,3 +1,0 @@
-Full credits to JTF98 for adding the code that makes the enemy count triple the usual count and forces you to clear every screen the same way that you have to in Mountaintop + Volcano in every stage in the game.
-I (RadiantDarkBlaze) went through and adjusted drop rates to streamline item drop rates for the challenge to allow the player to just focus on strategies based on what's available to them; literally just changed some values in the enemy arrays, didn't actually write even a line of code.
-Current version (0.45) only adjusts drop rates before and at Oasis; anything after Oasis still has unmodified drop rates.

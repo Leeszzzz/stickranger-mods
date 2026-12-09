@@ -71,15 +71,6 @@ export const MODS = [
     tier: 'main',
   },
   {
-    id: 'rdb-4cas',
-    title: "RDB's SR",
-    version: '4CAS',
-    author: 'RadiantDarkBlaze / JTF98',
-    note: '4 冠 + 全屏清怪，敌人数量三倍。',
-    path: "RDB's SR - RadiantDarkBlaze/4CAS_Mod/4 Crowns + All Screens (Standard)/Stick Ranger.html",
-    tier: 'main',
-  },
-  {
     id: 'zx-mod',
     title: 'ZX Mod',
     version: '',
@@ -171,24 +162,6 @@ export const MODS = [
     path: 'SR Topaz - RandomMcSomethin/Discontinued Mod/Stick Ranger.html',
     tier: 'extra',
   },
-  {
-    id: 'rdb-4cas-dra',
-    title: "RDB's SR",
-    version: '4CAS DRA',
-    author: 'RadiantDarkBlaze',
-    note: '4CAS + 爆率调整。',
-    path: "RDB's SR - RadiantDarkBlaze/4CAS_Mod/4CAS Drop Rates Adjusted/Stick Ranger.html",
-    tier: 'extra',
-  },
-  {
-    id: 'rdb-wiped',
-    title: "RDB's SR",
-    version: 'Wiped',
-    author: 'RadiantDarkBlaze',
-    note: 'RDB 的精简分支。',
-    path: "RDB's SR - RadiantDarkBlaze/Mod/Stick Ranger Wiped.html",
-    tier: 'extra',
-  },
 ];
 
 export const MAIN_MODS = MODS.filter((m) => m.tier === 'main');
@@ -212,10 +185,6 @@ export const modLabel = (mod) => (mod.version ? `${mod.title} ${mod.version}` : 
 
 /**
  * Builds with known compatibility problems, stated plainly rather than hidden.
+ * Currently empty: the one entry (Alien Invasion under Edge) was removed.
  */
-export const KNOWN_ISSUES = [
-  {
-    id: 'alien-invasion-1.2',
-    note: 'Edge 下会卡在加载。该版本需读取约 60 MB 的 MP3，Edge 的音频策略会导致初始化无法完成。请改用 Chrome 打开。',
-  },
-];
+export const KNOWN_ISSUES = [];
