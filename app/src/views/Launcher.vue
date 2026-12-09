@@ -214,6 +214,13 @@ function onPatch(patch) {
   return res;
 }
 
+function onRespec() {
+  if (!host) return { ok: false, moved: 0, warnings: ['未就绪'] };
+  const res = host.respec();
+  if (res.ok) savedAt.value = Date.now();
+  return res;
+}
+
 /**
  * Item chosen in the browser.
  *
@@ -305,6 +312,7 @@ function onClearBag() {
             :state="state"
             :mod="mod"
             @patch="onPatch"
+            @respec="onRespec"
           />
           <ItemBrowser
             v-else

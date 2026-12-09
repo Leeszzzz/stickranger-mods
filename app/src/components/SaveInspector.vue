@@ -9,14 +9,20 @@
  *
  * Stage unlocking, class changes and forced equipment are deliberately absent:
  * they are the cases that trip the equality checks.
+ *
+ * Point economy, which the whole panel is shaped around:
+ *   every level-up gives each of the four characters 2 points (= 8 total),
+ *   and the four stats draw from their owner's own pool. So the level decides
+ *   the total budget and nothing else.
  */
 import { ref, computed, watch } from 'vue';
+import NumField from './NumField.vue';
 
 const props = defineProps({
   state: { type: Object, default: null },
   mod: { type: Object, required: true },
 });
-const emit = defineEmits(['patch']);
+const emit = defineEmits(['patch', 'respec']);
 
 const level = ref('');
 const gold = ref('');
@@ -32,7 +38,7 @@ const slot = ref(0);
 const message = ref(null);   // {kind, lines[]}
 
 // Mirror live state into the form whenever it changes, unless the user is
-// mid-edit (dirty flag would fight the 4s autosave poll otherwise).
+// mid-edit (a dirty flag would otherwise fight the 4s autosave poll).
 const dirty = ref(false);
 watch(
   () => props.state,
@@ -70,7 +76,7 @@ function className(i) {
   return CLASS_NAMES[id] || `Class ${id}`;
 }
 
-// Live budget preview: what the game will demand for the level in the form.
+// Live budget preview: what the game demands for the level in the form.
 const budget = computed(() => {
   const l1 = Number(level.value) || 1;
   const l2 = props.state ? props.state.level2 || 1 : 1;
@@ -86,8 +92,11 @@ const currentSum = computed(() => {
 
 const balanced = computed(() => currentSum.value === budget.value);
 
-const cap = computed(() => props.state && props.state.cap != null ? props.state.cap : null);
+const cap = computed(() => (props.state && props.state.cap != null ? props.state.cap : null));
 const levelLimit = computed(() => (cap.value != null ? Math.min(99, cap.value + 12) : 99));
+
+const poolOf = (i) => Number(skill.value[i]) || 0;
+const poolLeft = computed(() => poolOf(slot.value));
 
 function markDirty() { dirty.value = true; }
 
@@ -129,7 +138,26 @@ function revert() {
 }
 
 function maxGold() { gold.value = 9999999; markDirty(); }
-function fillLevel(n) { level.value = n; markDirty(); }
+function maxLevel() { level.value = levelLimit.value; markDirty(); }
+
+/**
+ * One-click respec: every allocated point goes back to the unspent pool.
+ *
+ * This is a bridge operation, not a form edit -- it has to preserve the
+ * conservation sum, which a plain field reset could not do.
+ */
+function respecAll() {
+  const res = emit('respec');
+  if (!res) return;
+  dirty.value = false;
+  const lines = [];
+  if (res.moved != null) lines.push(`已回收 ${res.moved} 点`);
+  if (res.warnings && res.warnings.length) lines.push(...res.warnings);
+  message.value = {
+    kind: res.ok ? (res.warnings && res.warnings.length ? 'warn' : 'ok') : 'bad',
+    lines: res.ok ? lines : lines.concat('洗点失败'),
+  };
+}
 </script>
 
 <template>
@@ -140,7 +168,7 @@ function fillLevel(n) { level.value = n; markDirty(); }
     </div>
 
     <div v-if="!state" class="sec">
-      <p style="color:var(--ink-faint); font-size:12.5px; margin:0">等待游戏就绪…</p>
+      <p style="color:var(--ink-faint); font-size:12px; margin:0">等待游戏就绪…</p>
     </div>
 
     <template v-else>
@@ -151,7 +179,7 @@ function fillLevel(n) { level.value = n; markDirty(); }
         <div class="kv">
           <span class="k">点数</span>
           <span class="v" :style="{ color: balanced ? 'var(--ok)' : 'var(--warn)' }">
-            {{ state.total }} / {{ state.budget }}
+            {{ currentSum }} / {{ budget }}
           </span>
         </div>
       </div>
@@ -161,25 +189,20 @@ function fillLevel(n) { level.value = n; markDirty(); }
         <h3>基础</h3>
         <div class="row">
           <label>等级</label>
-          <input v-model="level" type="number" min="1" :max="levelLimit" @input="markDirty" />
-          <span class="unit">/{{ levelLimit }}</span>
+          <NumField v-model="level" :min="1" :max="levelLimit" @update:model-value="markDirty" />
+          <button class="btn ghost row-btn" @click="maxLevel">满</button>
         </div>
-        <p v-if="Number(level) > levelLimit" style="margin:-2px 0 8px; font-size:11px; color:var(--warn); line-height:1.4">
+        <p v-if="Number(level) > levelLimit" class="hint">
           超过关卡进度上限 {{ levelLimit }}，应用时会被钳制。
         </p>
         <div class="row">
           <label>金币</label>
-          <input v-model="gold" type="number" min="0" max="9999999" @input="markDirty" />
-          <button class="btn ghost" style="padding:3px 7px; font-size:11px" @click="maxGold">满</button>
+          <NumField v-model="gold" :min="0" :max="9999999" @update:model-value="markDirty" />
+          <button class="btn ghost row-btn" @click="maxGold">满</button>
         </div>
         <div class="row">
           <label>经验</label>
-          <input v-model="exp" type="number" min="0" max="9999999" @input="markDirty" />
-        </div>
-        <div style="display:flex; gap:6px; margin-top:6px">
-          <button class="btn ghost" style="flex:1; justify-content:center; font-size:11.5px" @click="fillLevel(10)">Lv10</button>
-          <button class="btn ghost" style="flex:1; justify-content:center; font-size:11.5px" @click="fillLevel(30)">Lv30</button>
-          <button class="btn ghost" style="flex:1; justify-content:center; font-size:11.5px" @click="fillLevel(levelLimit)">满级</button>
+          <NumField v-model="exp" :min="0" :max="9999999" @update:model-value="markDirty" />
         </div>
       </div>
 
@@ -191,20 +214,23 @@ function fillLevel(n) { level.value = n; markDirty(); }
             v-for="i in 4" :key="i"
             :class="{ on: slot === i - 1 }"
             @click="slot = i - 1"
-          >{{ i }}</button>
+          >{{ i }}<span v-if="poolOf(i - 1)" class="slot-pool">{{ poolOf(i - 1) }}</span></button>
         </div>
 
         <div class="row">
           <label>技能点</label>
-          <input v-model="skill[slot]" type="number" min="0" max="196" @input="markDirty" />
+          <NumField v-model="skill[slot]" :min="0" :max="196" @update:model-value="markDirty" />
         </div>
 
-        <div class="stat-grid" style="margin-top:8px">
+        <div class="stat-grid" style="margin-top:7px">
           <div v-for="[k, label] in STAT_KEYS" :key="k" class="stat">
             <span class="k">{{ label }}</span>
-            <input v-model="stats[k][slot]" type="number" min="0" max="196" @input="markDirty" />
+            <NumField v-model="stats[k][slot]" compact :min="0" :max="196" @update:model-value="markDirty" />
           </div>
         </div>
+        <p class="hint">
+          本角色剩余 {{ poolLeft }} 点可分配（加一点属性扣一点）。
+        </p>
       </div>
 
       <!-- budget -->
@@ -218,6 +244,9 @@ function fillLevel(n) { level.value = n; markDirty(); }
           <button class="btn primary" :disabled="!dirty" @click="apply">应用</button>
           <button class="btn ghost" :disabled="!dirty" @click="revert">还原</button>
         </div>
+        <div class="actions-row">
+          <button class="btn ghost wide" @click="respecAll">一键洗点</button>
+        </div>
 
         <div v-if="message" class="msg" :class="message.kind">
           <div v-for="(l, i) in message.lines" :key="i">{{ l }}</div>
@@ -226,3 +255,15 @@ function fillLevel(n) { level.value = n; markDirty(); }
     </template>
   </aside>
 </template>
+
+<style scoped>
+/* The shell owns the panel palette; these are the panel-local bits only. */
+.row .row-btn { flex: none; padding: 2px 7px; font-size: 11px; }
+.hint { margin: 4px 0 0; font-size: 10.5px; color: var(--ink-faint); line-height: 1.45; }
+.slot-pool { margin-left: 3px; font-size: 9px; opacity: .7; font-family: Consolas, monospace; }
+.actions-row .wide { flex: 1; }
+
+/* Stat cells: label, then the shared stepper. */
+.stat { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.stat .k { flex: none; width: 26px; font-size: 11px; color: var(--ink-dim); font-weight: bold; }
+</style>

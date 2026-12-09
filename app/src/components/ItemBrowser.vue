@@ -139,14 +139,16 @@ function subLabel(key) {
       <div v-if="subs.length > 1" class="subs">
         <!-- Few subs (levels, weapon forms): inline chips with a 全部 reset.
              Many (accessory families run to 46): one select, which already has
-             its own 全部 entry, so the extra button would just be noise. -->
+             its own 全部 entry, so the extra button would just be noise.
+             A sub label like "Lv1" sits next to a count, and "Lv1 5" reads as
+             "Lv15" at a glance -- so the count is left off the chips entirely. -->
         <template v-if="subs.length <= 12">
           <button class="sub" :class="{ on: subKey === '' }" @click="subKey = ''">全部</button>
           <button
             v-for="s in subs" :key="s.key"
             class="sub" :class="{ on: subKey === s.key }"
             @click="subKey = subKey === s.key ? '' : s.key"
-          >{{ s.label }}<span class="sub-n">{{ s.count }}</span></button>
+          >{{ s.label }}</button>
         </template>
         <select v-else v-model="subKey" class="sub-select">
           <option value="">全部（{{ subs.reduce((a, s) => a + s.count, 0) }} 件）</option>
@@ -267,7 +269,6 @@ function subLabel(key) {
 }
 .sub:hover { background: #fbeacb; border-color: var(--line); }
 .sub.on { color: var(--red-2); background: #fbeacb; border-color: var(--red-2); font-weight: bold; }
-.sub-n { margin-left: 3px; font-size: 9px; opacity: .6; }
 
 /* Accessory families can number 40+, so they collapse into a select. */
 .sub-select {

@@ -278,6 +278,18 @@ export class GameHost {
     return res;
   }
 
+  /** Move every allocated stat back into unspent skill points. */
+  respec() {
+    if (!this.adapter) return { ok: false, moved: 0, warnings: ['未就绪'] };
+    const res = this.bridge.respec(this.adapter);
+    if (res.ok) {
+      const str = this.bridge.freshSave(this.adapter);
+      if (str) { writeSave(this.mod.id, str, 'edit'); this.lastSaved = str; }
+      this.pushState();
+    }
+    return res;
+  }
+
   // ------------------------------------------------------------- commands
 
   /** Snapshot the live state to storage on demand. */

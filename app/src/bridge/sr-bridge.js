@@ -360,14 +360,30 @@
     var budget = budgetFor(l1, l2);
     var sum = totalPoints(st);
     if (sum < budget) {
+      // Raise: mirror the game's own level-up rule, which gives *each* of the
+      // four characters 2 points per level. Filling character 1 to the cap
+      // first (the previous behaviour) produced a legal but nonsensical state:
+      // one character holding every unassigned point.
       var need = budget - sum;
-      for (var i = 0; i < 8 && need > 0; i++) {
-        var room = 196 - st.skill[i];
-        var take = Math.min(room, need);
-        st.skill[i] += take;
-        need -= take;
+      var per = Math.floor(need / 4);
+      var extra = need % 4;
+      for (var i = 0; i < 4; i++) {
+        var add = per + (i < extra ? 1 : 0);
+        if (add > 0) st.skill[i] = clamp(st.skill[i] + add, 0, 196);
+        if (i < extra && add > 0 && st.skill[i] >= 196) {
+          // Character is saturated; the remainder would be lost otherwise.
+          warnings.push('角色 ' + (i + 1) + ' 技能点已达 196 上限，部分点数无法分配');
+        }
       }
-      if (need > 0) warnings.push('还剩 ' + need + ' 点无法分配（技能点已达 196 上限）');
+      // Anything still short (a saturated character) goes to whoever has room.
+      var short = budget - totalPoints(st);
+      for (var i2 = 0; i2 < 4 && short > 0; i2++) {
+        var room = 196 - st.skill[i2];
+        var take = Math.min(room, short);
+        st.skill[i2] += take;
+        short -= take;
+      }
+      if (short > 0) warnings.push('还剩 ' + short + ' 点无法分配（技能点已达 196 上限）');
     } else if (sum > budget) {
       var over = sum - budget;
       for (var j = 7; j >= 0 && over > 0; j--) {
@@ -517,6 +533,60 @@
     return ad.win.D === null || ad.win.E === null;
   }
 
+  /**
+   * Reset every allocated stat on the four characters back into unspent skill
+   * points.
+   *
+   * Conservation constrains only the *total*, so moving a point from a stat
+   * into the skill pool is always legal: the sum is unchanged and every field
+   * stays inside 0..196. The skill pool itself holds at most 196, so a
+   * character carrying more than that (legal but unusual) spills the excess
+   * into the other characters' pools rather than being dropped.
+   *
+   * @returns {{ok:boolean, moved:number, warnings:string[]}}
+   */
+  function respec(ad) {
+    var st = readState(ad);
+    var moved = 0;
+    var warnings = [];
+
+    // Only 0..3 are real characters; 4..7 are padding the engine keeps zeroed.
+    for (var c = 0; c < 4; c++) {
+      var freed = st.vit[c] + st.str[c] + st.dex[c] + st.mag[c];
+      if (!freed) continue;
+      st.vit[c] = 0; st.str[c] = 0; st.dex[c] = 0; st.mag[c] = 0;
+
+      var take = Math.min(196 - st.skill[c], freed);
+      st.skill[c] += take;
+      moved += take;
+      freed -= take;
+
+      // Spill into any other character with room.
+      for (var o = 0; freed > 0 && o < 4; o++) {
+        if (o === c) continue;
+        var t2 = Math.min(196 - st.skill[o], freed);
+        st.skill[o] += t2;
+        moved += t2;
+        freed -= t2;
+      }
+      if (freed > 0) warnings.push('角色 ' + (c + 1) + ' 有 ' + freed + ' 点无法回到技能点池（四点全部已满）');
+    }
+
+    // Write back directly: the total is unchanged, so applyPatch's rebalancing
+    // is not needed and would only fight this result.
+    var w = ad.win, f = ad.fields;
+    for (var q = 0; q < 8; q++) {
+      w[f.skill][q] = st.skill[q];
+      w[f.vit][q] = st.vit[q];
+      w[f.str][q] = st.str[q];
+      w[f.dex][q] = st.dex[q];
+      w[f.mag][q] = st.mag[q];
+    }
+    var applied = applySave(ad, freshSave(ad));
+    if (!applied.ok) warnings.push('存档回写失败：' + applied.reason);
+    return { ok: applied.ok, moved: moved, warnings: warnings, state: readState(ad) };
+  }
+
   global.SRBridge = {
     attach: attach,
     locate: locate,
@@ -529,6 +599,7 @@
     addItems: addItems,
     bagUsage: bagUsage,
     clearBag: clearBag,
+    respec: respec,
     isFrozen: isFrozen,
     maxUnlockedMonsterLevel: maxUnlockedMonsterLevel,
     totalPoints: totalPoints,
