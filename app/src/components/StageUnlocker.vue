@@ -3,15 +3,15 @@
  * Stage progress.
  *
  * The game is a linear run: stage N+1 only opens once N is beaten, and the
- * level cap is derived from the furthest cleared stage. So the panel models it
- * as one line, not as independent switches -- "advance to here" is the only
+ * level cap is derived from the furthest cleared stage. So the panel presents
+ * it as one line, not as independent switches -- "advance to here" is the only
  * operation, and it unlocks *and* clears everything up to that point, exactly
  * as beating the stages in order would.
  *
- * Layout is a chaptered map top-to-bottom, because that is how the game
- * presents itself (Town → Grassland 1-7 → Castle Gate → ...). Whole chapters
- * can be advanced to in one click; individual stages can be nudged within a
- * chapter.
+ * Layout is a chaptered map, because that is how the game presents itself
+ * (Town → Grassland 1-7 → Castle Gate → ...). Each chapter row shows its stage
+ * buttons inline, so any single stage is reachable without a second picker;
+ * a short hover reveals a stage's name.
  */
 import { ref, computed, watch } from 'vue';
 
@@ -20,33 +20,28 @@ const props = defineProps({
 });
 const emit = defineEmits(['unlock']);
 
-// Furthest stage reached; advancing moves this marker.
+// Furthest stage reached; advancing moves this marker. 0 = nothing done.
 const reach = ref(0);
 const message = ref(null);
+// Hovering a specific stage shows its name; click commits.
+const hover = ref(null);
 
 const list = computed(() => (props.stages && props.stages.ok ? props.stages.stages : []));
 const chapters = computed(() => (props.stages && props.stages.ok ? props.stages.chapters : []));
 const total = computed(() => list.value.length);
 
-// What the save says the player has actually done.
 const clearedCount = computed(() => list.value.filter((s) => s.cleared).length);
 const frontier = computed(() => {
-  // Index of the last cleared stage; everything before it is beaten too.
   let last = -1;
   for (const s of list.value) if (s.cleared) last = s.index;
   return last;
 });
 
-// Keep the marker on the real frontier until the user moves it.
 const touched = ref(false);
 watch(frontier, (f) => { if (!touched.value) reach.value = Math.max(0, f + 1); }, { immediate: true });
 
 const progress = computed(() => (total.value ? clearedCount.value / total.value : 0));
 
-/**
- * Chapters as they will look after advancing to `reach`: each one is done,
- * current (partially), or untouched. That is what the map colours.
- */
 const chaptersView = computed(() =>
   chapters.value.map((c) => {
     const doneTo = Math.min(reach.value - 1, c.to);
@@ -60,36 +55,26 @@ const chaptersView = computed(() =>
   })
 );
 
-const currentChapter = computed(() => {
-  for (let i = 0; i < chaptersView.value.length; i++) {
-    if (chaptersView.value[i].state !== 'done') return i;
-  }
-  return Math.max(0, chaptersView.value.length - 1);
-});
+const changedCount = computed(() =>
+  list.value.filter((s) => s.index < reach.value && !s.cleared).length
+);
 
-const changedCount = computed(() => {
-  // Stages that advancing to `reach` would newly clear.
-  return list.value.filter((s) => s.index < reach.value && !s.cleared).length;
-});
-
-function advanceTo(index) {
+/** Clicking a stage sets the marker to just past it. */
+function pick(index) {
   touched.value = true;
-  // 1-based: "reach" is how many stages are done.
   reach.value = Math.max(1, Math.min(total.value, index + 1));
 }
 
-function advanceChapter(ci) {
+/** Clicking the chapter name jumps to the end of that chapter. */
+function pickChapter(ci) {
   const c = chapters.value[ci];
-  if (!c) return;
-  advanceTo(c.to);
+  if (c) pick(c.to);
 }
 
 function commit() {
   if (reach.value <= 0) return;
   const res = emit('unlock', { from: 0, to: reach.value - 1, cleared: true, total: total.value });
   if (!res) return;
-  // Re-align the marker with what the save now says; the parent refreshes the
-  // stage book, and `touched = false` lets the frontier watcher take over.
   touched.value = false;
   const lines = [];
   if (res.changed != null) lines.push(`已推进到第 ${reach.value} 关`);
@@ -116,47 +101,47 @@ function stageState(s) {
     </div>
 
     <template v-else>
-      <div class="sec">
-        <div class="bar-wrap">
-          <div class="bar" :style="{ width: (progress * 100).toFixed(1) + '%' }"></div>
-        </div>
-        <div class="bar-cap">
-          <span>已通关 <b>{{ clearedCount }}</b> / {{ total }}</span>
-          <span v-if="changedCount" class="pending">待推进 {{ changedCount }}</span>
-        </div>
-      </div>
-
-      <!-- the linear map: one row per chapter, stages as pips -->
-      <div class="sec map">
-        <div class="map-line"></div>
-        <div
-          v-for="(c, i) in chaptersView" :key="i"
-          class="chapter"
-          :class="c.state"
-          @mouseenter="advanceTo(c.to)"
-          @click="advanceChapter(i)"
-        >
-          <span class="node"></span>
-          <span class="cname">{{ c.name }}</span>
-          <span class="pips">
-            <i
-              v-for="s in c.size" :key="s"
-              class="pip"
-              :class="stageState(list[c.from + s - 1])"
-            ></i>
-          </span>
-        </div>
-      </div>
-
-      <div class="sec">
-        <div class="commit-row">
-          <div class="reach-text">
-            推进到 <b>{{ reach }}</b> / {{ total }}
+      <div class="scroll">
+        <div class="sec">
+          <div class="bar-wrap">
+            <div class="bar" :style="{ width: (progress * 100).toFixed(1) + '%' }"></div>
           </div>
-          <button class="btn primary wide" :disabled="!changedCount" @click="commit">
-            确认
-          </button>
+          <div class="bar-cap">
+            <span>已通关 <b>{{ clearedCount }}</b> / {{ total }}</span>
+            <span v-if="changedCount" class="pending">待推进 {{ changedCount }}</span>
+          </div>
         </div>
+
+        <!-- the map: a spine with one row per chapter; each row lists its own
+             stage buttons so any single stage is a click away. -->
+        <div class="map">
+          <div class="map-line"></div>
+          <div v-for="(c, i) in chaptersView" :key="i" class="chapter" :class="c.state">
+            <span class="node"></span>
+            <button class="cname" :class="c.state" @click="pickChapter(i)">
+              {{ c.name }}
+            </button>
+            <span class="pips">
+              <button
+                v-for="s in list.slice(c.from, c.to + 1)" :key="s.index"
+                class="pip" :class="stageState(s)"
+                :title="s.name + (s.level ? ' · 怪 Lv' + s.level : '')"
+                @click="pick(s.index)"
+                @mouseenter="hover = s.index"
+                @mouseleave="hover = null"
+              ></button>
+            </span>
+            <span class="hover-name" v-if="hover != null && hover >= c.from && hover <= c.to">
+              {{ list[hover].name }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Commit bar pinned to the bottom of the panel. -->
+      <div class="commit-dock">
+        <div class="reach-text">推进到 <b>{{ reach }}</b> / {{ total }}</div>
+        <button class="btn primary" :disabled="!changedCount" @click="commit">确认</button>
         <div v-if="message" class="msg" :class="message.kind">
           <div v-for="(l, i) in message.lines" :key="i">{{ l }}</div>
         </div>
@@ -166,7 +151,8 @@ function stageState(s) {
 </template>
 
 <style scoped>
-.stages { overflow-y: auto; }
+.stages { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
 
 .bar-wrap {
   height: 10px;
@@ -185,24 +171,21 @@ function stageState(s) {
 .pending { color: var(--warn); }
 
 /* ---- the map ----
-   A vertical spine with a node per chapter; the spine is one absolutely
-   positioned rule so chapter rows stay a simple list. */
-.map { position: relative; padding-left: 20px; }
+   One fixed-width name column, then a fixed-width track for the stage buttons,
+   so the pips line up vertically down the whole panel regardless of chapter
+   name length. */
+.map { position: relative; padding: 4px 10px 10px 24px; }
 .map-line {
   position: absolute;
-  left: 9px; top: 4px; bottom: 4px;
+  left: 13px; top: 8px; bottom: 14px;
   width: 2px;
   background: var(--line-soft);
 }
 .chapter {
   position: relative;
-  display: flex; align-items: center; gap: 6px;
-  padding: 3px 4px 3px 0;
-  cursor: pointer;
-  border: 1px solid transparent;
+  display: flex; align-items: center; gap: 8px;
+  height: 24px;
 }
-.chapter:hover { background: #fbeacb; border-color: var(--line-soft); }
-
 .node {
   position: absolute;
   left: -15px;
@@ -213,24 +196,50 @@ function stageState(s) {
 .chapter.done .node { background: var(--red-2); border-color: var(--red-2); }
 .chapter.current .node { background: #c48a2c; border-color: #8a5c1c; }
 
+/* Chapter name doubles as "jump to end of this chapter". Fixed width keeps
+   the stage track in a single column. */
 .cname {
   flex: none;
-  font-size: 11px; font-weight: bold; color: var(--ink-dim);
-  white-space: nowrap;
+  width: 112px;
+  padding: 0; font: inherit; font-size: 11px; font-weight: bold;
+  color: var(--ink-dim); background: none; border: 0; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
 }
-.chapter.done .cname { color: var(--red-2); }
-.chapter.current .cname { color: var(--ink); }
+.cname:hover { text-decoration: underline; }
+.cname.done { color: var(--red-2); }
+.cname.current { color: var(--ink); }
 
-/* Pips follow the name, with the remainder of the row as dead space so the
-   eye tracks the name column, not the bar edge. */
-.pips { display: flex; gap: 1px; flex: none; margin-left: 2px; }
-.pip { width: 5px; height: 10px; background: #e0d2b4; }
-.pip.done { background: var(--red-2); }
-.pip.next { background: #c48a2c; }
+/* Stage buttons: comfortably clickable, one per stage in this chapter. */
+.pips { display: flex; gap: 2px; flex: none; }
+.pip {
+  width: 11px; height: 16px;
+  padding: 0; background: #e0d2b4;
+  border: 1px solid var(--line-soft); border-radius: 0; cursor: pointer;
+}
+.pip:hover { background: #f8d05c; border-color: var(--red-2); }
+.pip.done { background: var(--red-2); border-color: var(--red-2); }
+.pip.next { background: #c48a2c; border-color: #8a5c1c; }
 
-/* ---- commit ---- */
-.commit-row { display: flex; align-items: center; gap: 8px; }
+/* Name of the stage under the pointer. Reserve the column always, so the next
+   row's buttons do not shift when a label appears. */
+.hover-name {
+  flex: 1; min-width: 0;
+  margin-left: 2px;
+  font-size: 10px; color: var(--ink-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-height: 1em;
+}
+
+/* ---- commit bar, pinned to the panel's bottom edge ---- */
+.commit-dock {
+  flex: none;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px;
+  background: #f3e3c0;
+  border-top: 1px solid var(--red-2);
+}
 .reach-text { flex: none; font-size: 11.5px; color: var(--ink-faint); font-family: Consolas, monospace; }
 .reach-text b { color: var(--red-2); font-size: 13px; }
-.commit-row .wide { flex: 1; }
+.commit-dock .btn { flex: 1; }
+.commit-dock .msg { flex: 1 0 100%; margin-top: 4px; }
 </style>

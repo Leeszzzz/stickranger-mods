@@ -155,6 +155,30 @@
     m = guard.src.match(new RegExp('\\(\\s*' + N + W + '=' + W + 'null\\s*\\)'));
     if (m) g.renderBuf = m[1];
 
+    // Numeric limits. These are NOT the same across mods: Ivan's allows level
+    // 151 and stats to 300, Cavern 141/280, RHC 500/500, ZX 99/196. Assuming one
+    // set is what froze Ivan's Mod when the level was maxed after unlocking
+    // everything -- the guard rejected the save and nulled the render buffer.
+    // Every one of them is a literal in the guard body, so read them from there.
+    //
+    // Level: `151 < Kb[0]` style; stats: `0 > Nb[a] && 300 < Nb[a]`.
+    m = guard.src.match(new RegExp('(\\d+)' + W + '<' + W + N + W + '\\[\\s*0\\s*\\]'));
+    g.maxLevel = m ? Number(m[1]) : 99;
+
+    m = guard.src.match(new RegExp('0' + W + '>' + W + N + W + '\\[a\\]' + W + '&&' + W + '(\\d+)' + W + '<' + W + N + W + '\\[a\\]'));
+    g.maxStat = m ? Number(m[2]) : 196;
+
+    // Experience band switch: `151 > Kb[0]) { b = 0; for (a = 1; a < Kb[0]; ...`
+    m = guard.src.match(new RegExp('(\\d+)' + W + '>' + W + N + W + '\\[\\s*0\\s*\\]' + W + '\\)' + W + '\\{' + W + '[A-Za-z_$][\\w$]*' + W + '=' + W + '0' + W + ';' + W + 'for'));
+    g.expSwitchLevel = m ? Number(m[1]) : null;
+
+    // The far band's floor/ceiling, as literals just before that switch.
+    m = guard.src.match(new RegExp('(\\d+(?:\\.\\d+)?E\\d+|[0-9]+)' + W + ';' + W + '[A-Za-z_$][\\w$]*' + W + '=' + W + '(\\d+(?:\\.\\d+)?E\\d+|[0-9]+)' + W + ';' + W + 'if' + W + '\\(' + W + '\\d+' + W + '>'));
+    if (m) {
+      g.farExpFloor = Number(m[1]);
+      g.farExpCeil = Number(m[2]);
+    }
+
     // The indices above are *constant names* in the source (e.g. `Le`), not
     // numbers. Resolve them to their live values, which is what array indexing
     // actually needs. Without this the gate silently reads undefined and
@@ -330,34 +354,50 @@
     } catch (e) { return null; }
   }
 
-  // Highest level the engine accepts. The guard clamps `141 < level`, so 141
-  // itself is legal; the game's own level-up rule stops at 99 in the shipped
-  // builds, but the save format and guard both allow more.
-  var MAX_LEVEL = 141;
-
   // ---------------------------------------------------------------- mutation
 
   /**
    * Experience band for a level, mirroring the guard exactly:
    *
-   *   if (141 > level) { floor = Σ(1000*i for i=1..level-1); ceil = floor + 1000*level }
-   *   else             { floor = 9870000;                          ceil = 9999999 }
+   *   if (SWITCH > level) { floor = Σ(1000*i for i=1..level-1); ceil = floor + 1000*level }
+   *   else                { floor = FAR_FLOOR;                      ceil = FAR_CEIL }
    *
-   * The cutoff is 141, not 99: the game allows levels up to 141 and switches
-   * bands there. Using 98 (as an earlier version did) produced a floor far
-   * below the real one for level 98+, and the guard rejects the save on the
-   * spot -- which is what froze the game at level 99.
+   * SWITCH / FAR_FLOOR / FAR_CEIL are per-mod: Ivan's switches at 151, Cavern at
+   * 141, ZX at 98. A hard-coded set put the floor below the guard's for the
+   * higher levels and the save was rejected on the spot -- the freeze seen at
+   * level 99. The values come from mapGuards.
    */
-  function expRange(l) {
-    if (l < 141) {
+  function expRange(ad, l) {
+    var g = (ad && ad.guards) || {};
+    var sw = g.expSwitchLevel || 99;
+    if (l < sw) {
       var floor = 0;
       for (var i = 1; i < l; i++) floor += 1000 * i;
       return { floor: floor, ceil: floor + 1000 * l };
     }
-    return { floor: 9870000, ceil: 9999999 };
+    return {
+      floor: g.farExpFloor != null ? g.farExpFloor : 9870000,
+      ceil: g.farExpCeil != null ? g.farExpCeil : 9999999,
+    };
   }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /**
+   * The numeric limits this build's guard enforces.
+   *
+   * Everything the inspector needs to bound its own inputs comes from here
+   * rather than from constants, because they differ per mod (level 99 / 141 /
+   * 151 / 500, stats 196 / 280 / 300 / 500).
+   */
+  function limitsOf(ad) {
+    var g = (ad && ad.guards) || {};
+    return {
+      maxLevel: (typeof g.maxLevel === 'number' && g.maxLevel) ? g.maxLevel : 99,
+      maxStat: (typeof g.maxStat === 'number' && g.maxStat) ? g.maxStat : 196,
+      expSwitchLevel: g.expSwitchLevel != null ? g.expSwitchLevel : 99,
+    };
+  }
 
   /**
    * Apply a patch to live game state, keeping every invariant the anti-cheat
@@ -371,29 +411,32 @@
     var st = readState(ad);
     var before = JSON.parse(JSON.stringify(st));
 
+    // Per-mod limits, read from the guard (see mapGuards).
+    var g2 = ad.guards || {};
+    var maxLevel = (typeof g2.maxLevel === 'number' && g2.maxLevel) ? g2.maxLevel : 99;
+    var maxStat = (typeof g2.maxStat === 'number' && g2.maxStat) ? g2.maxStat : 196;
+
     // level (clamped to the progress gate)
     var l1 = st.level, l2 = st.level2;
     if (patch.level != null) {
-      l1 = clamp(Math.round(patch.level), 1, MAX_LEVEL);
+      l1 = clamp(Math.round(patch.level), 1, maxLevel);
       var cap = maxUnlockedMonsterLevel(ad);
       if (cap != null) {
-        var allowed = Math.min(MAX_LEVEL, cap + 12);
-        if (l1 > allowed) {
-          l1 = allowed;
-        }
+        var allowed = Math.min(maxLevel, cap + 12);
+        if (l1 > allowed) l1 = allowed;
       }
     }
 
-    // stats / skill points, bounded 0..196
+    // stats / skill points, bounded by this build's own cap
     ['vit', 'str', 'dex', 'mag'].forEach(function (k) {
       if (!patch[k]) return;
       st[k] = st[k].map(function (v, i) {
-        return patch[k][i] != null ? clamp(Math.round(patch[k][i]), 0, 196) : v;
+        return patch[k][i] != null ? clamp(Math.round(patch[k][i]), 0, maxStat) : v;
       });
     });
     if (patch.skill) {
       st.skill = st.skill.map(function (v, i) {
-        return patch.skill[i] != null ? clamp(Math.round(patch.skill[i]), 0, 196) : v;
+        return patch.skill[i] != null ? clamp(Math.round(patch.skill[i]), 0, maxStat) : v;
       });
     }
 
@@ -410,21 +453,17 @@
       var extra = need % 4;
       for (var i = 0; i < 4; i++) {
         var add = per + (i < extra ? 1 : 0);
-        if (add > 0) st.skill[i] = clamp(st.skill[i] + add, 0, 196);
-        if (i < extra && add > 0 && st.skill[i] >= 196) {
-          // Character is saturated; the remainder would be lost otherwise.
-          warnings.push('角色 ' + (i + 1) + ' 技能点已达 196 上限，部分点数无法分配');
-        }
+        if (add > 0) st.skill[i] = clamp(st.skill[i] + add, 0, maxStat);
       }
       // Anything still short (a saturated character) goes to whoever has room.
       var short = budget - totalPoints(st);
       for (var i2 = 0; i2 < 4 && short > 0; i2++) {
-        var room = 196 - st.skill[i2];
+        var room = maxStat - st.skill[i2];
         var take = Math.min(room, short);
         st.skill[i2] += take;
         short -= take;
       }
-      if (short > 0) warnings.push('还剩 ' + short + ' 点无法分配（技能点已达 196 上限）');
+      if (short > 0) warnings.push('还剩 ' + short + ' 点无法分配（技能点已达上限）');
     } else if (sum > budget) {
       var over = sum - budget;
       for (var j = 7; j >= 0 && over > 0; j--) {
@@ -448,7 +487,7 @@
     }
 
     // exp must stay inside the level's band
-    var r = expRange(l1);
+    var r = expRange(ad, l1);
     var exp = patch.exp != null ? clamp(Math.round(patch.exp), 0, 9999999) : st.exp;
     if (exp < r.floor || exp > r.ceil) {
       var fixed = clamp(exp, r.floor, r.ceil);
@@ -956,6 +995,6 @@
     totalPoints: totalPoints,
     budgetFor: budgetFor,
     expRange: expRange,
-    MAX_LEVEL: MAX_LEVEL,
+    limitsOf: limitsOf,
   };
 })(window);

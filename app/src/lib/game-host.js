@@ -251,6 +251,8 @@ export class GameHost {
       st.budget = this.bridge.budgetFor(st.level, st.level2);
       st.total = this.bridge.totalPoints(st);
       st.frozen = this.bridge.isFrozen(this.adapter);
+      // Per-build guard limits; the inspector bounds its inputs with these.
+      st.limits = this.bridge.limitsOf(this.adapter);
       this.hooks.onState && this.hooks.onState(st);
     } catch (e) { /* transient during load */ }
   }

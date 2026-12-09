@@ -93,7 +93,13 @@ const currentSum = computed(() => {
 const balanced = computed(() => currentSum.value === budget.value);
 
 const cap = computed(() => (props.state && props.state.cap != null ? props.state.cap : null));
-const levelLimit = computed(() => (cap.value != null ? Math.min(141, cap.value + 12) : 141));
+// Limits come from the build's own guard (level 99..500, stats 196..500 vary).
+const buildMaxLevel = computed(() => (props.state && props.state.limits ? props.state.limits.maxLevel : 99));
+const maxStat = computed(() => (props.state && props.state.limits ? props.state.limits.maxStat : 196));
+const levelLimit = computed(() => {
+  if (cap.value == null) return buildMaxLevel.value;
+  return Math.min(buildMaxLevel.value, cap.value + 12);
+});
 
 const poolOf = (i) => Number(skill.value[i]) || 0;
 
@@ -215,13 +221,13 @@ function respecAll() {
 
         <div class="row">
           <label>技能点</label>
-          <NumField v-model="skill[slot]" :min="0" :max="196" @update:model-value="markDirty" />
+          <NumField v-model="skill[slot]" :min="0" :max="maxStat" @update:model-value="markDirty" />
         </div>
 
         <div class="stat-grid" style="margin-top:7px">
           <div v-for="[k, label] in STAT_KEYS" :key="k" class="stat">
             <span class="k">{{ label }}</span>
-            <NumField v-model="stats[k][slot]" compact :min="0" :max="196" @update:model-value="markDirty" />
+            <NumField v-model="stats[k][slot]" compact :min="0" :max="maxStat" @update:model-value="markDirty" />
           </div>
         </div>
       </div>
