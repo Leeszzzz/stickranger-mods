@@ -5,6 +5,7 @@ import { GameHost } from '../lib/game-host.js';
 import { readMeta, ageText, downloadSave, readFile } from '../lib/autosave.js';
 import SaveInspector from '../components/SaveInspector.vue';
 import ItemBrowser from '../components/ItemBrowser.vue';
+import StageUnlocker from '../components/StageUnlocker.vue';
 
 // The game canvas, and therefore the iframe's internal viewport, is fixed at
 // this size. Everything else scales the element, never the document, so the
@@ -27,8 +28,9 @@ const state = ref(null);
 const fullscreen = ref(false);
 const savedAt = ref(null);
 const showInspector = ref(true);
-const sideTab = ref('edit');       // 'edit' | 'items'
+const sideTab = ref('edit');       // 'edit' | 'items' | 'stages'
 const catalog = ref(null);
+const stageBook = ref(null);
 const pickedItem = ref(null);
 const bagState = ref({ total: 0, used: 0 });
 const gameScale = ref(1);
@@ -108,6 +110,7 @@ onMounted(async () => {
   }
   catalog.value = cat;
   bagState.value = host.bagUsage();
+  stageBook.value = await host.stages();
 
   fitGame();
   window.addEventListener('resize', onResize);
@@ -221,6 +224,16 @@ function onRespec() {
   return res;
 }
 
+async function onUnlockStages(range) {
+  if (!host) return { ok: false, changed: 0, warnings: ['未就绪'] };
+  const res = host.unlockStages(range);
+  if (res.ok) {
+    savedAt.value = Date.now();
+    stageBook.value = await host.stages();
+  }
+  return res;
+}
+
 /**
  * Item chosen in the browser.
  *
@@ -231,7 +244,9 @@ function onRespec() {
 function onPickItem(pick) {
   if (!host) return;
   const list = Array.isArray(pick) ? pick : [pick];
-  const entries = list.map((it) => ({ id: it.id, grade: it.grade }));
+  // id puts it in the bag; job lets the bridge warn when nobody wears that
+  // class, since equipping a mismatched weapon freezes the game.
+  const entries = list.map((it) => ({ id: it.id, job: it.job }));
   const res = host.addItems(entries);
 
   pickedItem.value = Array.isArray(pick) ? null : pick;
@@ -305,6 +320,7 @@ function onClearBag() {
             物品
             <span v-if="catalog" class="tab-n">{{ catalog.items.length }}</span>
           </button>
+          <button :class="{ on: sideTab === 'stages' }" @click="sideTab = 'stages'">关卡</button>
         </div>
         <div class="side-body">
           <SaveInspector
@@ -315,11 +331,16 @@ function onClearBag() {
             @respec="onRespec"
           />
           <ItemBrowser
-            v-else
+            v-else-if="sideTab === 'items'"
             :catalog="catalog"
             :bag="bagState"
             @pick="onPickItem"
             @clear-bag="onClearBag"
+          />
+          <StageUnlocker
+            v-else
+            :stages="stageBook"
+            @unlock="onUnlockStages"
           />
         </div>
       </div>

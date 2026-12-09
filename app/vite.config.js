@@ -26,6 +26,8 @@ function serveMods() {
     '.ogg': 'audio/ogg',
     '.wav': 'audio/wav',
     '.txt': 'text/plain; charset=utf-8',
+    // Stage-name sidecars written by tools/extract_stage_names.py.
+    '.json': 'application/json; charset=utf-8',
   };
 
   return {

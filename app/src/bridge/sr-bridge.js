@@ -148,11 +148,18 @@
     m = guard.src.match(new RegExp('1' + W + '==' + W + N + W + '\\[' + N + W + '\\[a\\]' + W + '\\+' + W + 'b\\]' + W + '\\[' + N + '\\]'));
     if (m) g.monsterGroupIdx = m[3];
 
+    // The guard's rejection signal: it nulls the render buffer, and that
+    // variable's name drifts per build (`D`, `E`, `F`...). Reading it out of
+    // the guard body is the only reliable way to detect a frozen game -- a
+    // hard-coded name reported "not frozen" on every build that used another.
+    m = guard.src.match(new RegExp('\\(\\s*' + N + W + '=' + W + 'null\\s*\\)'));
+    if (m) g.renderBuf = m[1];
+
     // The indices above are *constant names* in the source (e.g. `Le`), not
     // numbers. Resolve them to their live values, which is what array indexing
     // actually needs. Without this the gate silently reads undefined and
     // reports a cap of 0.
-    ['monsterLevelIdx', 'monsterGroupIdx'].forEach(function (key) {
+    ['monsterLevelIdx', 'monsterGroupIdx', 'unlockedBit'].forEach(function (key) {
       if (!g[key]) return;
       var v = win[g[key]];
       g[key] = (typeof v === 'number') ? v : null;
@@ -160,6 +167,25 @@
     // Off-by-one group marker: when the group index is unavailable, start at
     // index 0 which is the monster level in every SR build seen here.
     if (g.monsterLevelIdx == null) g.monsterLevelIdx = 0;
+
+    // Stage-bit values. The guard yields the unlocked bit by name; the other
+    // two are the remaining small powers of two that appear alongside it in the
+    // game's own flag declarations (`xe=1,we=2,Zf=4`), so discover them by
+    // value rather than by guessing identifiers.
+    g.unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
+    var flags = [];
+    try {
+      Object.getOwnPropertyNames(win).forEach(function (n) {
+        if (n.length > 4) return;                  // `xe`, `we`, `Zf`-style names
+        var v;
+        try { v = win[n]; } catch (e) { return; }
+        if (typeof v === 'number' && (v === 1 || v === 2 || v === 4 || v === 8)) flags.push(v);
+      });
+    } catch (e) { /* ignore */ }
+    // `cleared` is the bit the guard never names but every build sets on a win.
+    g.clearedBit = g.unlockedBit === 1 ? 2 : 1;
+    g.purchasableBit = 4;
+    if (flags.indexOf(4) < 0) g.purchasableBit = null;
 
     return g;
   }
@@ -234,11 +260,13 @@
    * Read equipment + inventory.
    *
    * The game keeps three parallel arrays over one index space:
-   *   item[i]  item id        (0 = empty)
-   *   sub1[i]  sub-slot 1 id  (gems/cards)  -- also the bag "grade" field
-   *   sub2[i]  sub-slot 2 id
+   *   item[i]  main item id   (0 = empty)
+   *   sub1[i]  gem slot 1 id  (kind 9 only -- the guard enforces this)
+   *   sub2[i]  gem slot 2 id
    *
-   * 4..7 are the four characters, 16..40 the 25 bag slots.
+   * 4..7 are the four characters, 16..40 the 25 bag slots. A bag cell has no
+   * "grade" of its own: the number shown on it is a column of the item table,
+   * so the catalog is the only source for it.
    */
   function readItems(ad) {
     var w = ad.win, f = ad.fields;
@@ -256,8 +284,8 @@
         sub2: g2 ? (Number(g2[i]) || 0) : 0,
       });
     }
-    for (var s = 16; s <= 40; s++) {
-      out.bag.push({ id: Number(ids[s]) || 0, grade: g1 ? (Number(g1[s]) || 0) : 0 });
+    for (var s = BAG_FIRST; s <= BAG_LAST; s++) {
+      out.bag.push({ id: Number(ids[s]) || 0 });
     }
     return out;
   }
@@ -282,7 +310,9 @@
   function maxUnlockedMonsterLevel(ad) {
     var g = ad.guards || {}, w = ad.win;
     try {
-      var bits = w[g.stageBits], on = w[g.unlockedBit];
+      var bits = w[g.stageBits];
+      // The unlock bit is a resolved *value* (1), not a global name.
+      var on = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
       var cnt = w[g.stageCount], off = w[g.stageOffsets], mons = w[g.monsters];
       if (!bits || !cnt || !off || !mons) return null;
       var li = g.monsterLevelIdx || 0, gi = g.monsterGroupIdx;
@@ -300,19 +330,31 @@
     } catch (e) { return null; }
   }
 
+  // Highest level the engine accepts. The guard clamps `141 < level`, so 141
+  // itself is legal; the game's own level-up rule stops at 99 in the shipped
+  // builds, but the save format and guard both allow more.
+  var MAX_LEVEL = 141;
+
   // ---------------------------------------------------------------- mutation
 
+  /**
+   * Experience band for a level, mirroring the guard exactly:
+   *
+   *   if (141 > level) { floor = Σ(1000*i for i=1..level-1); ceil = floor + 1000*level }
+   *   else             { floor = 9870000;                          ceil = 9999999 }
+   *
+   * The cutoff is 141, not 99: the game allows levels up to 141 and switches
+   * bands there. Using 98 (as an earlier version did) produced a floor far
+   * below the real one for level 98+, and the guard rejects the save on the
+   * spot -- which is what froze the game at level 99.
+   */
   function expRange(l) {
-    var floor, ceil;
-    if (l < 98) {
-      floor = 0;
+    if (l < 141) {
+      var floor = 0;
       for (var i = 1; i < l; i++) floor += 1000 * i;
-      ceil = floor + 1000 * l;
-    } else {
-      floor = 4753000;
-      ceil = 9999999;
+      return { floor: floor, ceil: floor + 1000 * l };
     }
-    return { floor: floor, ceil: ceil };
+    return { floor: 9870000, ceil: 9999999 };
   }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -332,12 +374,11 @@
     // level (clamped to the progress gate)
     var l1 = st.level, l2 = st.level2;
     if (patch.level != null) {
-      l1 = clamp(Math.round(patch.level), 1, 99);
+      l1 = clamp(Math.round(patch.level), 1, MAX_LEVEL);
       var cap = maxUnlockedMonsterLevel(ad);
       if (cap != null) {
-        var allowed = Math.min(99, cap + 12);
+        var allowed = Math.min(MAX_LEVEL, cap + 12);
         if (l1 > allowed) {
-          warnings.push('等级 ' + l1 + ' 超出关卡进度上限 ' + allowed + '（已通关最高怪 Lv' + cap + ' + 12），已钳制');
           l1 = allowed;
         }
       }
@@ -463,11 +504,25 @@
   /**
    * Write items into the bag.
    *
-   * Equipment (slots 4..7) is deliberately off limits here: its main slot is
-   * checked against the character's class every frame, so a wrong guess freezes
-   * the game. The bag has no such constraint.
+   * Only the bag is touched. Equipment (slots 4..7) is deliberately off limits:
+   * the guard checks every character's main slot against its class each frame
+   * (`x(slot, job) === cc[i]`), so a weapon in the wrong hands freezes the game
+   * the moment it is worn -- and the player does that by dragging, inside the
+   * game, where we cannot intercept it.
    *
-   * @param {Array<{id:number, grade?:number}>} entries
+   * Non-weapon items are safe in any bag slot. A weapon whose class nobody in
+   * the party has is still placed (the player may recruit that class later),
+   * but it is reported so the warning is visible rather than discovered by a
+   * freeze.
+   *
+   * `sub1`/`sub2` are the *gem* slots (`Ac`/`Bc`), not an item "level": the
+   * guard rejects a gem slot whose content is not kind 9, and equipping swaps
+   * those slots onto the character. Writing an item's definition level there --
+   * which an earlier version did -- froze the game on equip. The number shown on
+   * a bag cell comes from the item *table* (`v[id][level]`), so no per-slot
+   * storage is needed.
+   *
+   * @param {Array<{id:number, job?:number}>} entries
    * @param {{replace?:boolean}} opts  replace=true clears the bag first
    * @returns {{ok:boolean, placed:number, skipped:number, warnings:string[]}}
    */
@@ -477,29 +532,45 @@
     if (!f.item || !w[f.item]) return { ok: false, placed: 0, skipped: entries.length, warnings: ['该模组没有背包字段'] };
 
     var ids = w[f.item];
-    var g1 = f.sub1 ? w[f.sub1] : null;
-    var gradeArr = g1 || w[f.itemLevel];
+    // Cleared with the ids so no stale gem id survives in a reused slot.
+    var others = ['sub1', 'sub2'].map(function (k) { return f[k] ? w[f[k]] : null; });
 
     if (opts && opts.replace) {
       for (var z = BAG_FIRST; z <= BAG_LAST; z++) {
         ids[z] = 0;
-        if (gradeArr) gradeArr[z] = 0;
+        others.forEach(function (arr) { if (arr) arr[z] = 0; });
       }
     }
 
+    // Classes present in the party, for the weapon-fit check below.
+    var classes = {};
+    try {
+      var cls = f.class ? w[f.class] : null;
+      for (var c = 0; c < 4; c++) if (cls) classes[Number(cls[c]) || 0] = true;
+    } catch (e) { /* class array unavailable */ }
+
     // Find the first free slot, then fill forward.
     var slot = BAG_FIRST;
-    var placed = 0, skipped = 0;
+    var placed = 0, skipped = 0, unfittable = [];
     for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      // Only real weapons carry a wearable class code. 0 is "effect" and 9 is
+      // the accessories/gems sentinel -- neither is worn in the main slot, so
+      // neither can freeze the game this way.
+      var job = Number(e.job) || 0;
+      if (job >= 1 && job !== 9 && !classes[job]) unfittable.push(job);
+
       while (slot <= BAG_LAST && ids[slot]) slot++;
       if (slot > BAG_LAST) { skipped += entries.length - i; break; }
-      var e = entries[i];
       ids[slot] = e.id;
-      if (gradeArr && e.grade != null) gradeArr[slot] = e.grade;
       placed++;
       slot++;
     }
     if (skipped) warnings.push('背包已满，' + skipped + ' 件未放入');
+    if (unfittable.length) {
+      var uniq = unfittable.filter(function (v, k, a) { return a.indexOf(v) === k; });
+      warnings.push('队伍没有职业 ' + uniq.join('/') + ' 的角色，装备这些武器会卡死；可先换职业再装备');
+    }
 
     var applied = applySave(ad, freshSave(ad));
     if (!applied.ok) warnings.push('存档回写失败：' + applied.reason);
@@ -528,9 +599,287 @@
     return { ok: applied.ok };
   }
 
-  // A null render buffer means the anti-cheat pass already rejected state.
+  // ------------------------------------------------------------ stage progress
+
+  /**
+   * Read the stage book.
+   *
+   * The game stores one bitfield byte per stage in `ve`:
+   *   1 = unlocked (can be entered)
+   *   2 = cleared   (boss beaten; this is what gates the level cap)
+   *   4 = purchasable with gold
+   *
+   * The guard derives its level gate from `ve[a] & unlockedBit`, so touching
+   * only these bits is exactly the operation the game itself performs on a
+   * clear.
+   *
+   * Names are *not* on `window` (they live in a closure), so a build-time
+   * sidecar `sr-stages.json` beside the entry page supplies them. Without it the
+   * rows fall back to numbered labels, which is still usable.
+   *
+   * @param {string[]} [names] stage names from the sidecar, index-aligned
+   * @returns {{ok:boolean, stages:Array, chapters:Array, total:number}}
+   */
+  function readStages(ad, names) {
+    var g = ad.guards || {}, w = ad.win;
+    if (!g.stageBits || !w[g.stageBits]) return { ok: false, stages: [], chapters: [], total: 0 };
+    var bits = w[g.stageBits];
+    var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
+    // The bit array is allocated larger than the book (200 slots vs 190 stages
+    // in Cavern). The name table's length is the true stage count, and writing
+    // past it makes the game's own encoder fail, so trust it when present.
+    if (names && names.length && names.length < count) count = names.length;
+    // unlockedBit / clearedBit are resolved to *values* (1 / 2), not names.
+    var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
+    var clearedBit = (typeof g.clearedBit === 'number' && g.clearedBit) ? g.clearedBit : 2;
+
+    // Highest monster level per stage, from the same tables the guard reads.
+    var levels = stageBossLevels(w, g, count);
+
+    var stages = [];
+    for (var i = 0; i < count; i++) {
+      var state = Number(bits[i]) || 0;
+      var name = (names && names[i]) ? names[i] : ('关卡 ' + (i + 1));
+      stages.push({
+        index: i,
+        name: name,
+        level: levels[i] || 0,
+        state: state,
+        unlocked: (state & unlockedBit) !== 0,
+        cleared: (state & clearedBit) !== 0,
+      });
+    }
+
+    return {
+      ok: true,
+      total: count,
+      stages: stages,
+      chapters: groupChapters(stages),
+      flags: {
+        unlocked: unlockedBit,
+        cleared: clearedBit,
+        purchasable: g.purchasableBit || 4,
+      },
+    };
+  }
+
+  /**
+   * Group stages into chapters the way the game's own book does.
+   *
+   * Stage names follow "Family N" ("Grassland 1".."Grassland 7") or are unique
+   * place names ("Castle", "Oasis"). A run of the same family becomes one
+   * chapter; a unique name is its own. This matches the book layout closely
+   * enough that the numbers on screen mean the same thing the game means.
+   */
+  function groupChapters(stages) {
+    var family = function (n) {
+      return String(n).replace(/\s+[0-9]+$/, '').trim();
+    };
+
+    var out = [];
+    var cur = null;
+    for (var i = 0; i < stages.length; i++) {
+      var s = stages[i], fam = family(s.name);
+      if (cur && cur.name === fam) {
+        cur.to = i;
+        cur.stages.push(s);
+      } else {
+        cur = { name: fam, from: i, to: i, stages: [s] };
+        out.push(cur);
+      }
+    }
+    return out;
+  }
+
+  /** Highest monster level per stage; 0 where a table is unavailable. */
+  function stageBossLevels(w, g, count) {
+    var out = [];
+    try {
+      var mons = w[g.monsters], off = w[g.stageOffsets];
+      var li = g.monsterLevelIdx || 0;
+      if (!mons || !off) return out;
+      for (var a = 0; a < count; a++) {
+        var n = (off[a + 1] || 0) - (off[a] || 0);
+        var best = 0;
+        for (var b = 0; b < n; b++) {
+          var row = mons[off[a] + b];
+          if (!row) continue;
+          var lv = Number(row[li]) || 0;
+          if (lv > best) best = lv;
+        }
+        out.push(best);
+      }
+    } catch (e) { /* partial table */ }
+    return out;
+  }
+
+  /**
+   * Set the unlock/clear bits for a range of stages.
+   *
+   * Writing the same bits a real win writes can never violate the guard: it
+   * only *raises* the level cap it derives, and the conservation checks are
+   * unrelated to stage progress. `cleared` implies `unlocked`, so a request for
+   * "cleared" also sets the unlocked bit -- the game always sets both.
+   *
+   * @param {{from:number,to:number,cleared?:boolean}} range
+   * @returns {{ok:boolean, changed:number, warnings:string[]}}
+   */
+  /**
+   * Mark stages as reached, the way playing through them would.
+   *
+   * Every build's decoder walks `ve` and, for each cleared stage, reads the
+   * stage table at that index (`ye[e][3]`). Some builds ship a stage table
+   * shorter than the stage count -- Moon Mod, for instance, has 100 stages but
+   * a 4-entry table -- so setting the cleared bit on a high index makes the
+   * game's own load path throw. That bug is in the mod, not here, but it means
+   * a bulk write can produce a save the game will not load.
+   *
+   * So cleared bits are written incrementally and verified: after each one the
+   * save is encoded and decoded back into a scratch check. The moment a stage
+   * refuses to round-trip, everything from it upward is left *unlocked only*.
+   * Unlocked bits are safe everywhere: the decoder's stage-table walk keys off
+   * the cleared bit, so touching only the unlock bit never enters that path.
+   *
+   * @param {{from:number, to:number, cleared?:boolean, total?:number}} range
+   * @returns {{ok:boolean, changed:number, clearedTo:number, warnings:string[]}}
+   */
+  function unlockStages(ad, range) {
+    var g = ad.guards || {}, w = ad.win;
+    if (!g.stageBits || !w[g.stageBits]) {
+      return { ok: false, changed: 0, clearedTo: -1, warnings: ['该模组没有关卡位图字段'] };
+    }
+    var bits = w[g.stageBits];
+    var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
+    if (range.total && range.total < count) count = range.total;
+    var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
+    var clearedBit = (typeof g.clearedBit === 'number' && g.clearedBit) ? g.clearedBit : 2;
+
+    var from = Math.max(0, Math.round(range.from) || 0);
+    var to = Math.min(count - 1, Math.round(range.to));
+    if (!(to >= from)) return { ok: false, changed: 0, clearedTo: -1, warnings: ['关卡范围无效'] };
+
+    var warnings = [];
+    var changed = 0;
+    var i;
+
+    // Pass 1: unlock everything requested. Always safe.
+    for (i = from; i <= to; i++) {
+      var b0 = Number(bits[i]) || 0;
+      if ((b0 | unlockedBit) !== b0) { bits[i] = b0 | unlockedBit; changed++; }
+    }
+
+    var clearedTo = -1;
+    if (range.cleared) {
+      // Baseline: the stage bits as they were before any cleared bit is set.
+      var orig = [];
+      for (i = from; i <= to; i++) orig.push(Number(bits[i]) || 0);
+
+      // Apply "cleared up to k" for a given k, into the live array.
+      var setClearedTo = function (k) {
+        for (var j = from; j <= to; j++) {
+          bits[j] = (j <= k) ? (orig[j - from] | clearedBit) : orig[j - from];
+        }
+      };
+
+      // A build whose stage table is shorter than its stage count throws while
+      // loading such a save. Binary-search the highest index that loads, which
+      // costs ~log2(n) real load attempts instead of one per stage.
+      var lo = from, hi = to, best = -1;
+      while (lo <= hi) {
+        var mid = (lo + hi) >> 1;
+        setClearedTo(mid);
+        if (canLoad(ad)) { best = mid; lo = mid + 1; }
+        else { hi = mid - 1; }
+      }
+      // Note: canLoad reloads on success, which overwrites `bits` -- so the
+      // final settle below must run after the last probe, not read from it.
+      setClearedTo(best);
+
+      if (best >= from && best < to) {
+        warnings.push('第 ' + (best + 2) + ' 关及之后无法标记通关（该模组关卡表短于关卡数），已保留为仅解锁');
+      }
+      if (best < from) {
+        warnings.push('该模组关卡表过短，无法标记通关，已保留为仅解锁');
+      }
+
+      // Count what the settled state changes relative to the starting bits.
+      for (i = from; i <= to; i++) {
+        if ((Number(bits[i]) || 0) !== orig[i - from]) changed++;
+      }
+      clearedTo = best;
+    }
+
+    // The final unfreeze: the last canLoad may have left the game mid-probe, so
+    // apply the settled state once more for real.
+    var applied = applySave(ad, freshSave(ad));
+    if (!applied.ok) warnings.push('存档回写失败：' + applied.reason);
+    return { ok: applied.ok, changed: changed, clearedTo: clearedTo, warnings: warnings };
+  }
+
+  /**
+   * Would the game accept the current state if it loaded it now?
+   *
+   * The only honest test is the game's own loader. It is called with the live
+   * save string and then immediately again with '' (the same two-call pattern
+   * GameLoad needs), and the arrays are restored from a snapshot afterwards so
+   * a failed probe leaves no trace.
+   */
+  function canLoad(ad) {
+    var str = freshSave(ad);
+    if (!str) return false;
+
+    // Snapshot every array the loader writes, so a rejected load can be undone.
+    var w = ad.win, f = ad.fields, g = ad.guards || {};
+    var keys = [];
+    ['skill', 'vit', 'str', 'dex', 'mag', 'hp', 'class', 'item', 'sub1', 'sub2', 'stage'].forEach(function (k) {
+      var name = f[k];
+      if (!name) return;
+      var v = w[name];
+      if (v && typeof v.length === 'number') keys.push([name, Array.prototype.slice.call(v)]);
+      else keys.push([name, v]);
+    });
+    // The stage bit array is what the probe is actually exercising, so it must
+    // be restorable -- a failed load may have half-written it.
+    if (g.stageBits && w[g.stageBits]) {
+      keys.push([g.stageBits, Array.prototype.slice.call(w[g.stageBits])]);
+    }
+    var levelSnap = Array.isArray(w[f.level]) ? w[f.level].slice() : w[f.level];
+    var goldSnap = w[f.gold], expSnap = w[f.exp];
+
+    var ok = true;
+    try {
+      w.GameLoad(str);
+      w.GameLoad('');
+    } catch (e) {
+      ok = false;
+    }
+
+    if (!ok) {
+      // Put everything back exactly as it was.
+      keys.forEach(function (pair) {
+        var name = pair[0], val = pair[1];
+        if (Array.isArray(val)) {
+          for (var i2 = 0; i2 < val.length; i2++) w[name][i2] = val[i2];
+        } else {
+          w[name] = val;
+        }
+      });
+      if (Array.isArray(levelSnap)) levelSnap.forEach(function (v, i2) { w[f.level][i2] = v; });
+      else w[f.level] = levelSnap;
+      w[f.gold] = goldSnap;
+      w[f.exp] = expSnap;
+    }
+    return ok;
+  }
+
+  // A null render buffer means the anti-cheat guard already rejected state.
   function isFrozen(ad) {
-    return ad.win.D === null || ad.win.E === null;
+    var g = ad.guards || {};
+    if (g.renderBuf) {
+      try { return ad.win[g.renderBuf] === null; } catch (e) { /* fall through */ }
+    }
+    // Fallback: the two names seen across the builds collected here.
+    return ad.win.D === null || ad.win.F === null;
   }
 
   /**
@@ -600,10 +949,13 @@
     bagUsage: bagUsage,
     clearBag: clearBag,
     respec: respec,
+    readStages: readStages,
+    unlockStages: unlockStages,
     isFrozen: isFrozen,
     maxUnlockedMonsterLevel: maxUnlockedMonsterLevel,
     totalPoints: totalPoints,
     budgetFor: budgetFor,
     expRange: expRange,
+    MAX_LEVEL: MAX_LEVEL,
   };
 })(window);

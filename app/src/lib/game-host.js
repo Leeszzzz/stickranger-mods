@@ -14,7 +14,7 @@
  * build a clean global scope and an honest document, and the parent can still
  * reach in because it is same-origin.
  */
-import { modUrl } from '../mods.js';
+import { modUrl, modDir } from '../mods.js';
 import { loadSave, writeSave } from './autosave.js';
 
 // Bridge sources, fetched once and cached. They must be evaluated inside the
@@ -31,6 +31,23 @@ function bridgeSource(file) {
 }
 
 // Inline shim injected into the game document ahead of the game's own scripts.
+
+/**
+ * Stage names for one mod, from the sidecar the build writes beside its entry
+ * page (see tools/extract_stage_names.py). Missing sidecar is not an error --
+ * the stage panel simply shows numbered rows.
+ */
+async function loadStageNames(mod) {
+  try {
+    const dir = modDir(mod);
+    const res = await fetch(dir + 'sr-stages.json', { cache: 'force-cache' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data.names) ? data.names : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 export class GameHost {
   /**
@@ -282,6 +299,25 @@ export class GameHost {
   respec() {
     if (!this.adapter) return { ok: false, moved: 0, warnings: ['未就绪'] };
     const res = this.bridge.respec(this.adapter);
+    if (res.ok) {
+      const str = this.bridge.freshSave(this.adapter);
+      if (str) { writeSave(this.mod.id, str, 'edit'); this.lastSaved = str; }
+      this.pushState();
+    }
+    return res;
+  }
+
+  /** Stage book, for the unlock panel. */
+  async stages() {
+    if (!this.adapter) return { ok: false, stages: [], total: 0 };
+    if (!this._stageNames) this._stageNames = await loadStageNames(this.mod);
+    return this.bridge.readStages(this.adapter, this._stageNames);
+  }
+
+  /** Unlock / clear a range of stages. */
+  unlockStages(range) {
+    if (!this.adapter) return { ok: false, changed: 0, warnings: ['未就绪'] };
+    const res = this.bridge.unlockStages(this.adapter, range);
     if (res.ok) {
       const str = this.bridge.freshSave(this.adapter);
       if (str) { writeSave(this.mod.id, str, 'edit'); this.lastSaved = str; }

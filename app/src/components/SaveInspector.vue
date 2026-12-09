@@ -93,7 +93,7 @@ const currentSum = computed(() => {
 const balanced = computed(() => currentSum.value === budget.value);
 
 const cap = computed(() => (props.state && props.state.cap != null ? props.state.cap : null));
-const levelLimit = computed(() => (cap.value != null ? Math.min(99, cap.value + 12) : 99));
+const levelLimit = computed(() => (cap.value != null ? Math.min(141, cap.value + 12) : 141));
 
 const poolOf = (i) => Number(skill.value[i]) || 0;
 
@@ -191,9 +191,6 @@ function respecAll() {
           <NumField v-model="level" :min="1" :max="levelLimit" @update:model-value="markDirty" />
           <button class="btn ghost row-btn" @click="maxLevel">满</button>
         </div>
-        <p v-if="Number(level) > levelLimit" class="hint">
-          超过关卡进度上限 {{ levelLimit }}，应用时会被钳制。
-        </p>
         <div class="row">
           <label>金币</label>
           <NumField v-model="gold" :min="0" :max="9999999" @update:model-value="markDirty" />
@@ -255,7 +252,6 @@ function respecAll() {
 <style scoped>
 /* The shell owns the panel palette; these are the panel-local bits only. */
 .row .row-btn { flex: none; padding: 2px 7px; font-size: 11px; }
-.hint { margin: 4px 0 0; font-size: 10.5px; color: var(--ink-faint); line-height: 1.45; }
 .slot-pool { margin-left: 3px; font-size: 9px; opacity: .7; font-family: Consolas, monospace; }
 .actions-row .wide { flex: 1; }
 
