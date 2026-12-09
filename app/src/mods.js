@@ -91,60 +91,6 @@ export const MODS = [
 
   // ------------------------------------------------------------------ extra
   {
-    id: 'rhc-modded-7.1',
-    title: 'RHC Edition',
-    version: 'Modded 7.1',
-    author: 'RedHardcore',
-    note: 'Book Mod 10 敌人 / 9 掉落。',
-    path: 'RHC Edition - RedHardcore/Book Mod/SR Modded 7.1/Stick Ranger Modded.html',
-    tier: 'extra',
-  },
-  {
-    id: 'rhc-wiped-17.4',
-    title: 'RHC Wiped',
-    version: '17.4',
-    author: 'RedHardcore',
-    note: '清空武器 / 合成 / 关卡。',
-    path: 'RHC Edition - RedHardcore/Book Mod/SR Wiped 17.4/Stick Ranger Wiped.html',
-    tier: 'extra',
-  },
-  {
-    id: 'rhc-wiped',
-    title: 'RHC Wiped',
-    version: '',
-    author: 'RedHardcore',
-    note: 'Wiped 的较早构建。',
-    path: 'RHC Edition - RedHardcore/Mod/SR Wiped/Stick Ranger Wiped.html',
-    tier: 'extra',
-  },
-  {
-    id: 'rhc-wiped-batpat',
-    title: 'RHC Wiped',
-    version: 'BATPAT β',
-    author: 'RedHardcore',
-    note: '测试分支，含 Puncher。',
-    path: 'RHC Edition - RedHardcore/Mod/SR Wiped(BATPAT BETA)/Stick Ranger Wiped.html',
-    tier: 'extra',
-  },
-  {
-    id: 'rhc-offline-18.9',
-    title: 'RHC Offline',
-    version: '18.9',
-    author: 'RedHardcore',
-    note: '原版 18.9 离线化。',
-    path: 'RHC Edition - RedHardcore/Book Mod/SR Offline 18.9/Stick Ranger.html',
-    tier: 'extra',
-  },
-  {
-    id: 'rhc-offline-16.8',
-    title: 'RHC Offline',
-    version: '16.8',
-    author: 'RedHardcore',
-    note: '原版 16.5 离线化。',
-    path: 'RHC Edition - RedHardcore/Mod/SR Offline 16.8/Stick Ranger.html',
-    tier: 'extra',
-  },
-  {
     id: 'moon-wiped',
     title: 'Moon Wiped',
     version: '',
@@ -212,10 +158,6 @@ export const modLabel = (mod) => (mod.version ? `${mod.title} ${mod.version}` : 
 
 /**
  * Builds with known compatibility problems, stated plainly rather than hidden.
+ * Currently empty.
  */
-export const KNOWN_ISSUES = [
-  {
-    id: 'alien-invasion-1.2',
-    note: 'Edge 下会卡在加载。该版本需读取约 60 MB 的 MP3，Edge 的音频策略会导致初始化无法完成。请改用 Chrome 打开。',
-  },
-];
+export const KNOWN_ISSUES = [];
