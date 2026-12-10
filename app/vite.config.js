@@ -64,10 +64,25 @@ function copyModsOnBuild() {
       const dest = path.resolve(ROOT, '../dist/mods');
       fs.mkdirSync(dest, { recursive: true });
       fs.cpSync(MODS_DIR, dest, { recursive: true });
-      // macOS metadata and the Apache bundle are not game content.
-      for (const junk of ['__MACOSX', 'httpd-2.4.43-win64-VS16']) {
-        fs.rmSync(path.join(dest, junk), { recursive: true, force: true });
-      }
+      // Not game content: macOS metadata, the Apache bundle, and the
+      // third-party readme that ships loose at the top of the pack.
+      const dropDirs = new Set(['__MACOSX', 'httpd-2.4.43-win64-VS16']);
+      const dropFiles = new Set(['玩不了看这里-简要教程.txt', '.DS_Store', 'Thumbs.db', 'desktop.ini']);
+
+      (function prune(dir) {
+        let entries;
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+        for (const ent of entries) {
+          const full = path.join(dir, ent.name);
+          if (ent.isDirectory()) {
+            if (dropDirs.has(ent.name)) { fs.rmSync(full, { recursive: true, force: true }); continue; }
+            prune(full);
+          } else if (dropFiles.has(ent.name)) {
+            fs.rmSync(full, { force: true });
+          }
+        }
+      })(dest);
+
       console.log('\n  mods/ copied into dist/mods');
     },
   };
