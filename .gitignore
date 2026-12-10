@@ -15,6 +15,10 @@ backup/
 # Vite in dev and any static host in production, so this is dead weight.
 mods/httpd-2.4.43-win64-VS16/
 
+# Third-party readme from the original download: not ours, and every mod folder
+# already ships its own documentation.
+mods/玩不了看这里-简要教程.txt
+
 # ------------------------------------------------------------ OS / editor junk
 .DS_Store
 Thumbs.db
