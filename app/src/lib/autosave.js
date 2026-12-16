@@ -79,29 +79,3 @@ export function ageText(ts) {
   if (s < 86400) return Math.floor(s / 3600) + ' 小时前';
   return Math.floor(s / 86400) + ' 天前';
 }
-
-/**
- * Download a save as a text file, so a player can back it up or move it to
- * another machine. The in-game Get button produces the same string.
- */
-export function downloadSave(id, str) {
-  const blob = new Blob([str], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `sr-save-${id}-${new Date().toISOString().slice(0, 10)}.txt`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Read a .txt file the player picked, returning its trimmed contents. */
-export function readFile(file) {
-  return new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(String(fr.result || '').replace(/[\r\n]/g, '').trim());
-    fr.onerror = () => reject(fr.error);
-    fr.readAsText(file);
-  });
-}

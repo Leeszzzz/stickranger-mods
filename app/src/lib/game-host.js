@@ -387,6 +387,8 @@ export class GameHost {
   /** Load an externally supplied save string (from file or paste). */
   loadExternal(str) {
     if (!this.adapter) return { ok: false, reason: '未就绪' };
+    str = String(str || '').replace(/[\r\n]/g, '').trim();
+    if (str.length < 20) return { ok: false, reason: '存档字符串无效' };
     try {
       this.adapter.win.GameLoad(str);
       this.adapter.win.GameLoad('');
@@ -441,6 +443,9 @@ export class GameHost {
           margin: 0 !important; padding: 0 !important;
           background: #000 !important; overflow: hidden !important;
           width: 512px !important; height: 384px !important;
+          touch-action: none !important;
+          -webkit-user-select: none !important; user-select: none !important;
+          -webkit-touch-callout: none !important;
         }
         body > *:not(canvas):not(script) { display: none !important; }
         canvas#cv {
@@ -449,6 +454,7 @@ export class GameHost {
           left: 0 !important; top: 0 !important;
           width: 512px !important; height: 384px !important;
           margin: 0 !important; padding: 0 !important;
+          touch-action: none !important;
         }
       `;
       doc.head.appendChild(el);

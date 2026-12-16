@@ -410,6 +410,7 @@ body.launcher { height: 100vh; overflow: hidden; background: var(--bg); }
 .bar .name { font-size: 13px; font-weight: bold; color: var(--gold); letter-spacing: .5px; }
 .bar .by { font-size: 11px; color: #d9935a; }
 .bar .spacer { flex: 1; }
+.bar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 
 /* Status plate: a small inset readout, like the site's counter box. */
 .bar .status {
@@ -480,6 +481,26 @@ body.launcher { height: 100vh; overflow: hidden; background: var(--bg); }
   transform-origin: center center;
 }
 
+/* Touch devices have no Esc: the fullscreen view needs its own way out. */
+.fs-exit {
+  display: none;
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 200;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: bold;
+  color: var(--gold-2);
+  background: rgba(96, 0, 0, .86);
+  border: 2px solid #8a2a1c;
+  border-radius: 0;
+  cursor: pointer;
+}
+.fs-exit:hover { background: var(--red-2); color: #fff; }
+
 /* fullscreen: game fills the viewport, all chrome disappears */
 .shell.fs .bar { display: none; }
 .shell.fs .side-shell { display: none; }
@@ -531,6 +552,7 @@ body.launcher { height: 100vh; overflow: hidden; background: var(--bg); }
 .side-tabs button:last-child { border-right: 0; }
 .side-tabs button:hover { background: #f8d05c; }
 .side-tabs button.on { background: #f3e3c0; color: var(--red); }
+.side-tabs .side-close { flex: none; width: 30px; border-right: 0; border-left: 1px solid #d8a01c; }
 .side-tabs .tab-n {
   font-size: 10px;
   padding: 0 4px;
@@ -632,3 +654,256 @@ input[type=checkbox] { accent-color: var(--red-2); }
 }
 .slot-tabs button:hover { background: #fbeacb; }
 .slot-tabs button.on { color: #fff; background: var(--red-2); border-color: var(--red-2); }
+
+/* ========================================================== responsive: phone */
+
+/* Touch targets: the retro 22px plates are fine with a mouse but too small to
+ * hit reliably with a thumb. Only loosen sizing where the pointer is coarse;
+ * desktop keeps the compact pixel proportions. */
+@media (pointer: coarse) {
+  .btn { min-height: 32px; padding: 5px 12px; font-size: 12.5px; }
+  .bar .btn { min-height: 28px; padding: 4px 10px; }
+  .num-field { height: 32px; }
+  .nf-btn { width: 34px; font-size: 16px; }
+  .num-field.compact { height: 30px; }
+  .num-field.compact .nf-btn { width: 28px; font-size: 14px; }
+  .num-field input[type=number] { font-size: 13px; }
+  .slot-tabs button { min-height: 30px; }
+  .side-tabs button { min-height: 36px; }
+  input[type=checkbox] { width: 16px; height: 16px; }
+}
+
+/* iOS zooms the whole page when a field under 16px is focused. Raise the
+ * interactive fields to 16px on iOS only, so Android keeps the compact layout. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .shell.fs .fs-exit { display: block; }
+}
+
+@media (max-width: 760px) {
+  /* ---- hub ------------------------------------------------------------- */
+  .wrap {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  .hub { border-left: 0; border-right: 0; }
+  .hub-head .wrap {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+  .hub-head h1 { font-size: 19px; }
+  .hub-head .tagline { font-size: 11px; }
+  .hub-nav .wrap { height: auto; padding-top: 6px; padding-bottom: 6px; gap: 8px; }
+  .hub-search input { height: 30px; font-size: 13px; }
+  .hub-crumb { padding: 9px 10px 2px; }
+  .hub-main { padding: 14px 10px 20px; }
+  .grid { grid-template-columns: 1fr; gap: 8px; }
+  .card { padding: 10px 11px; }
+  .card .note { font-size: 12px; }
+  .card .actions { gap: 6px; }
+  .card .save-state { font-size: 10px; }
+  .sec-title { margin: 16px 0 10px; font-size: 14px; }
+  .extra-toggle { padding: 16px 0 2px; }
+  .hub-foot { padding: 16px 12px 20px; }
+
+  /* ---- launcher ------------------------------------------------------- */
+  body.launcher { height: 100dvh; }
+
+  .shell { height: 100dvh; }
+
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 44px;
+    gap: 5px 6px;
+    padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+  }
+  .bar .back { padding: 4px 8px; }
+  .bar .name { font-size: 12.5px; }
+  .bar .by { display: none; }
+  .bar .status { order: 5; margin-left: auto; font-size: 10px; padding: 1px 6px; }
+  .bar .spacer { display: none; }
+  .bar-actions {
+    flex: 1 0 100%;
+    display: flex;
+    gap: 5px;
+    min-width: 0;
+  }
+  .bar-actions .btn { flex: 1; padding-left: 4px; padding-right: 4px; }
+
+  .work { flex-direction: column; }
+
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 6px;
+  }
+
+  /* The inspector becomes a bottom sheet in normal flow, so the stage above
+   * shrinks and the game stays visible while editing -- in portrait the frame
+   * is width-limited anyway, so the panel costs no visible game size. */
+  .side-shell {
+    width: 100%;
+    height: min(56dvh, 520px);
+    flex: none;
+    border-left: 0;
+    border-top: 2px solid var(--red-2);
+  }
+
+  .side-tabs button { padding: 9px 0; font-size: 12.5px; }
+  .side-close {
+    flex: none !important;
+    width: 40px;
+    padding: 0 !important;
+    border-right: 0;
+    border-left: 1px solid #d8a01c;
+    font-size: 13px !important;
+  }
+
+  /* Inspectors: stretch rows so the bigger touch fields fit. */
+  .row { gap: 6px; }
+  .row label { width: 54px; font-size: 12px; }
+  .sec { padding: 10px; }
+  .sec h3 { font-size: 12px; }
+  .stat-grid { gap: 6px; }
+  .stat .k { width: 28px; font-size: 11.5px; }
+  .slot-tabs button { padding: 5px 0; font-size: 12px; }
+  .budget, .kv { font-size: 12px; }
+
+  /* Stage panel */
+  .maplist { padding: 2px 8px 10px; }
+  .commit-dock { padding: 8px; }
+  .commit-dock .btn { padding: 7px 16px; }
+
+  /* Map viewer: full-bleed on a phone, no rounded-dialog margins. */
+  .zoom-backdrop { padding: 0; }
+  .zoom-panel {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-top: 2px solid var(--red-2);
+  }
+  .zoom-head { padding: 8px 10px; }
+  .zoom-title { font-size: 13px; }
+
+  /* Item browser: two columns already; give the grid a bit more room. */
+  .ib-grid { padding: 4px 6px 10px; gap: 4px; }
+  .cell { min-height: 62px; }
+  .nm { font-size: 10.5px; }
+}
+
+@media (max-width: 420px) {
+  .bar .btn { font-size: 11px; }
+  .bar-actions .btn { padding-left: 2px; padding-right: 2px; }
+  .cats { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ======================================================== save transfer dialog */
+
+/* Export / import used to be a download and a file picker; a save is one
+ * string, so the dialog puts that string front and centre: select-all and copy
+ * on the way out, paste and confirm on the way in. */
+.save-dialog-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(42, 18, 5, .58);
+}
+.save-dialog {
+  width: min(640px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #f3e3c0;
+  border: 2px solid var(--red-2);
+  box-shadow: 4px 4px 0 rgba(42, 18, 5, .35);
+}
+.sd-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--yellow) url('./assets/tile_nav.png') repeat;
+  border-bottom: 1px solid var(--red-2);
+}
+.sd-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--red-2);
+  letter-spacing: .5px;
+}
+.sd-close {
+  flex: none;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--red-2);
+  background: #fdf2dd;
+  border: 1px solid var(--red-2);
+  border-radius: 0;
+  cursor: pointer;
+}
+.sd-close:hover { background: var(--red-2); color: #fff; }
+.sd-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+}
+.sd-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+.sd-text {
+  flex: 1;
+  min-height: 170px;
+  width: 100%;
+  padding: 7px 8px;
+  font: 11.5px/1.5 Consolas, 'SF Mono', Menlo, monospace;
+  color: var(--ink);
+  background: #fffaf0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  resize: vertical;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.sd-text:focus { border-color: var(--red-2); background: #fff; }
+.sd-foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 9px 11px;
+  border-top: 1px solid var(--red-2);
+  background: #ecdbb6;
+}
+.sd-foot .btn { padding: 5px 14px; }
+
+@media (max-width: 760px) {
+  .save-dialog-back { padding: 10px; align-items: flex-end; }
+  .save-dialog { width: 100%; max-height: calc(100dvh - 20px); }
+  .sd-text { min-height: 140px; font-size: 13px; }
+  .sd-foot .btn { flex: 1; }
+}
