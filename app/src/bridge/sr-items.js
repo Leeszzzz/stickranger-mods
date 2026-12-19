@@ -334,8 +334,12 @@
       if (b && b.href) docBase = b.href;
     } catch (e) { /* keep location */ }
 
-    function resolve(base) {
-      try { return new URL(base + 'item.gif', docBase).href; } catch (e) { return null; }
+    // Most builds call it item.gif, but Moon Mod ships item.png. Probe both
+    // extensions in every candidate directory before giving up.
+    var FILES = ['item.gif', 'item.png'];
+
+    function resolve(base, file) {
+      try { return new URL(base + file, docBase).href; } catch (e) { return null; }
     }
 
     var info = { url: null, tile: 24, tiles: 0, width: 0, height: 0, ready: null };
@@ -344,21 +348,26 @@
     info.ready = prefixes.reduce(function (chain, base) {
       return chain.then(function (settled) {
         if (settled) return settled;
-        var url = resolve(base);
-        if (!url) return null;
-        return new Promise(function (done) {
-          var im = new win.Image();
-          im.onload = function () {
-            if (!im.naturalWidth) return done(null);
-            info.url = url;
-            info.width = im.naturalWidth;
-            info.height = im.naturalHeight;
-            info.tiles = Math.floor(im.naturalWidth / 24);
-            done(info);
-          };
-          im.onerror = function () { done(null); };
-          im.src = url;
-        });
+        return FILES.reduce(function (inner, file) {
+          return inner.then(function (won) {
+            if (won) return won;
+            var url = resolve(base, file);
+            if (!url) return null;
+            return new Promise(function (done) {
+              var im = new win.Image();
+              im.onload = function () {
+                if (!im.naturalWidth) return done(null);
+                info.url = url;
+                info.width = im.naturalWidth;
+                info.height = im.naturalHeight;
+                info.tiles = Math.floor(im.naturalWidth / 24);
+                done(info);
+              };
+              im.onerror = function () { done(null); };
+              im.src = url;
+            });
+          });
+        }, Promise.resolve(null));
       });
     }, Promise.resolve(null));
 
