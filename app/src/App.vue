@@ -19,7 +19,7 @@ onMounted(() => {
 
 function match(m, needle) {
   if (!needle) return true;
-  return (m.title + ' ' + m.version + ' ' + m.author + ' ' + m.note).toLowerCase().includes(needle);
+  return (m.title + ' ' + m.version + ' ' + m.author + ' ' + m.guide + ' ' + m.note).toLowerCase().includes(needle);
 }
 
 const mainList = computed(() => {
@@ -65,14 +65,14 @@ function dropSave(mod) {
     <nav class="hub-nav">
       <div class="wrap">
         <div class="hub-search">
-          <input v-model="q" type="search" placeholder="搜索模组 / 作者…" autocomplete="off" />
+          <input v-model="q" type="search" placeholder="搜索模组 / 作者 / 玩法…" autocomplete="off" />
         </div>
         <span class="count">{{ mainList.length }} 个版本</span>
       </div>
     </nav>
 
     <div class="hub-crumb">
-      <b>常规版本</b> · 每个模组的主线构建
+      <b>常规版本</b> · 初次游玩可从 Ivan’s Mod 开始，想挑战长线可选 Cavern Chronicles
     </div>
 
     <div class="hub-field">
@@ -85,7 +85,7 @@ function dropSave(mod) {
               <span v-if="metaOf(m.id)" class="saved-dot" title="有存档"></span>
             </div>
             <div class="author">{{ m.author }}</div>
-            <div class="note">{{ m.note }}</div>
+            <div class="note"><strong>{{ m.guide }}</strong>{{ m.note }}</div>
             <p v-if="issueFor(m.id)" class="issue">{{ issueFor(m.id).note }}</p>
             <div class="foot">
               <span class="save-state">{{ metaOf(m.id) ? ageText(metaOf(m.id).at) : '' }}</span>
@@ -109,7 +109,7 @@ function dropSave(mod) {
 
         <section v-if="extraVisible" class="extra">
           <p class="extra-note">
-            以下为旧版本、精简分支、测试构建与原型。部分模组在特定浏览器或新版下适配有问题，可能无法正常加载或存档。
+            这里收录了独立改版、旧版和测试版本。各版本存档独立，切换版本不会覆盖原有进度。
           </p>
           <div v-if="extraList.length" class="grid">
             <article v-for="m in extraList" :key="m.id" class="card">
@@ -119,7 +119,7 @@ function dropSave(mod) {
                 <span v-if="metaOf(m.id)" class="saved-dot" title="有存档"></span>
               </div>
               <div class="author">{{ m.author }}</div>
-              <div class="note">{{ m.note }}</div>
+              <div class="note"><strong>{{ m.guide }}</strong>{{ m.note }}</div>
               <p v-if="issueFor(m.id)" class="issue">{{ issueFor(m.id).note }}</p>
               <div class="foot">
                 <span class="save-state">{{ metaOf(m.id) ? ageText(metaOf(m.id).at) : '' }}</span>

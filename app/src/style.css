@@ -254,6 +254,7 @@ a:hover { text-decoration: underline; }
   padding-bottom: 6px;
   border-bottom: 1px dotted var(--line-soft);
 }
+.card .note strong { color: var(--red-2); margin-right: .6em; }
 .card .note {
   /* Grows so the footer rule lands at the same height across a row, but the
      text itself stays top-aligned -- no vertical centring gap. */
