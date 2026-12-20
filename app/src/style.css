@@ -560,6 +560,14 @@ body.launcher { height: 100vh; overflow: hidden; background: var(--bg); }
   color: var(--gold-2);
 }
 
+.edition-info {
+  padding: 5px 9px;
+  background: #f6e3bb;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.edition-info a { display: block; color: var(--red-2); }
 .side-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .side-body > * { flex: 1; min-height: 0; }
 

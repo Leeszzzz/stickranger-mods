@@ -24,8 +24,9 @@ import StageMap from './StageMap.vue';
 
 const props = defineProps({
   stages: { type: Object, default: null },
+  applyStages: { type: Function, required: true },
 });
-const emit = defineEmits(['unlock', 'stage-set']);
+
 
 const message = ref(null);
 const hover = ref(null);
@@ -180,6 +181,8 @@ const plan = ref([]);
 const target = ref(null);
 
 function pick(index) {
+  if (mode.value === 'book') mode.value = 'need';
+  message.value = null;
   target.value = index;
   plan.value = planFor(index);
 }
@@ -187,7 +190,13 @@ function pick(index) {
 // Switching mode re-plans the current target.
 function setMode(m) {
   mode.value = m;
-  if (target.value != null) plan.value = planFor(target.value);
+  message.value = null;
+  if (m === 'book') {
+    target.value = null;
+    plan.value = list.value.filter(s => !s.cleared).map(s => s.index);
+  } else {
+    plan.value = target.value == null ? [] : planFor(target.value);
+  }
 }
 
 const planText = computed(() => {
@@ -198,12 +207,13 @@ const planText = computed(() => {
 
 function commit() {
   if (!plan.value.length) return;
-  const res = emit('stage-set', plan.value.slice());
+  const res = props.applyStages(plan.value.slice());
   if (!res) return;
   const lines = [];
-  if (res.changed != null) lines.push(`已解锁 ${res.changed} 关`);
+  if (res.ok) lines.push(`已标记通关 ${res.changed} 关`);
   if (res.warnings && res.warnings.length) lines.push(...res.warnings);
   message.value = { kind: res.ok ? 'ok' : 'bad', lines };
+  if (!res.ok) return;
   plan.value = [];
   target.value = null;
 }
@@ -334,7 +344,8 @@ const stateOf = (s) => (doneSet.value.has(s.index) ? 'done' : 'todo');
 
         <div class="mode-row">
           <button class="mode" :class="{ on: mode === 'need' }" @click="setMode('need')">按需解锁</button>
-          <button class="mode" :class="{ on: mode === 'all' }" @click="setMode('all')">全量解锁</button>
+          <button class="mode" :class="{ on: mode === 'all' }" @click="setMode('all')">解锁至目标</button>
+          <button class="mode" :class="{ on: mode === 'book' }" @click="setMode('book')">全部关卡</button>
         </div>
 
         <!-- Stage list in map-walk order: this is a route, not an index dump. -->
@@ -357,7 +368,8 @@ const stateOf = (s) => (doneSet.value.has(s.index) ? 'done' : 'todo');
 
       <div class="commit-dock">
         <div class="reach-text">
-          <template v-if="target != null">
+          <span v-if="mode === 'book'">{{ plan.length ? '含支线，待通关 ' + plan.length + ' 关' : '已全部通关' }}</span>
+          <template v-else-if="target != null">
             <b>{{ list[target].name }}</b>
             <span class="dim"> · {{ planText }}</span>
           </template>

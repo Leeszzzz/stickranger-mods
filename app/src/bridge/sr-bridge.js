@@ -35,7 +35,7 @@
       if (typeof v !== 'function') continue;
       var s = fnSrc(v);
       if (!s || s.length < 400 || s.length > 20000) continue;
-      if (!/Int32Array\s*\(\s*512\s*\)/.test(s)) continue;
+      if (!/Int32Array\s*\(\s*(?:512|1024)\s*\)/.test(s)) continue;
       if (/charAt/.test(s)) { if (!dec) dec = { name: n, fn: v, src: s }; }
       else if (/b\s*\+\+/.test(s) && /&\s*63|>>\s*6/.test(s)) { if (!enc) enc = { name: n, fn: v, src: s }; }
     }
@@ -224,6 +224,38 @@
     var found = locate(win);
     if (!found) return { ok: false, reason: 'save encoder/decoder not found' };
 
+    // Moon and Moon Wiped append gold a second time before the four
+    // reserved slots. Their loader skips only four slots, shifting every
+    // stage by one on each reload. Use a private encoder for platform saves.
+    var encoder = found.enc.fn;
+    var extraGold = /\/\*for\(c=0;4>c;c\+\+\)\*\/e\[b\+\+\]=Qb;(?=for\(c=0;4>c;c\+\+\)e\[b\+\+\]=0;)/;
+    if (extraGold.test(found.enc.src)) {
+      encoder = win.eval('(' + found.enc.src.replace(extraGold, '') + ')');
+      // Old saves contain 101 decoded flags instead of 100. Drop only the
+      // extra reserved zero after the game's checks, before it follows links.
+      var beforeLinks = 'for(e=0;e<ue;e++)0!=(ve[e]&we)';
+      var legacy = 'if(e===ue+1&&ve[0]===0){ve.copyWithin(0,1,ue+1);ve[ue]=0;}';
+      if (found.dec.src.includes(beforeLinks) && !found.dec.src.includes(legacy)) {
+        var compatible = found.dec.src.replace(beforeLinks, legacy + beforeLinks);
+        found.dec.fn = win[found.dec.name] = win.eval('(' + compatible + ')');
+      }
+    }
+
+    // Ivan saves 49 inventory slots. With fragmented stage progress its
+    // native 512-element scratch arrays overflow. Keep the same format and
+    // validation, but give both functions room for the longest stage list.
+    if (/for\s*\(c\s*=\s*Cc;\s*c\s*<\s*65;/.test(found.enc.src)) {
+      var expand = function (src) {
+        return win.eval('(' + src.replace(/Int32Array\(512\)/, 'Int32Array(1024)') + ')');
+      };
+      encoder = expand(found.enc.src);
+      found.dec.fn = win[found.dec.name] = expand(found.dec.src);
+    }
+
+    // The decoder follows both links of each cleared node. Its live map
+    // can be much shorter than the name list or the allocated save slots.
+    var links = found.dec.src.replace(/\s/g, '').match(/0<([\w$]+)\[\w+\]\[3\]/);
+    var map = links && win[links[1]];
     var fields = mapFields(found.enc.src);
     var required = ['level', 'gold', 'exp', 'skill', 'vit', 'str', 'dex', 'mag'];
     var missing = required.filter(function (k) { return !(k in fields); });
@@ -234,9 +266,12 @@
       win: win,
       fields: fields,
       guards: mapGuards(win),
+      stageMap: Array.isArray(map) && map.length && map.every(function (row) {
+        return Array.isArray(row) && row.length >= 5;
+      }) ? map : null,
       encName: found.enc.name,
       decName: found.dec.name,
-      encode: function (slot) { return found.enc.fn.call(win, slot || 0); },
+      encode: function (slot) { return encoder.call(win, slot || 0); },
       decode: function (str, slot) { return found.dec.fn.call(win, str, slot || 0); },
     };
   }
@@ -668,12 +703,12 @@
       return { ok: false, stages: [], map: null, total: 0 };
     }
     var names = sidecar && sidecar.names;
-    var topo = sidecar && sidecar.map;
+    var topo = ad.stageMap || (sidecar && sidecar.map);
     var bits = w[g.stageBits];
     var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
-    // The bit array is allocated larger than the book (200 slots vs 190 stages
-    // in Cavern). The name table's length is the true stage count, and writing
-    // past it makes the game's own encoder fail, so trust it when present.
+    if (ad.stageMap) count = Math.min(count, ad.stageMap.length);
+    if (topo && topo.length) count = Math.min(count, topo.length);
+    // Older builds may also allocate more flags than named stages.
     if (names && names.length && names.length < count) count = names.length;
     // unlockedBit / clearedBit are resolved to *values* (1 / 2), not names.
     var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
@@ -698,7 +733,7 @@
         x: row ? row[0] : 0,
         y: row ? row[1] : 0,
         type: row ? row[2] : 0,
-        next: row ? [row[3], row[4]].filter(function (v) { return v > 0; }) : [],
+        next: row ? [row[3], row[4]].filter(function (v) { return v > 0 && v < count; }) : [],
       });
     }
 
@@ -747,14 +782,7 @@
    * Two invariants are enforced here rather than trusted from the caller:
    *   * bits only ever gain flags -- a stage already cleared is never reset, so
    *     the player cannot "un-progress" by picking an earlier target;
-   *   * the result must actually load. Builds whose stage table is shorter than
-   *     their stage count throw on a high cleared index, so indices are added
-   *     one at a time (in order) and the first that fails stops the run.
-   *
-   * @param {number[]} indices stage indices to mark cleared
-   * @param {{total?:number}} [opts]
-   * @returns {{ok:boolean, changed:number, applied:number[], blocked:number|null,
-   *            warnings:string[]}}
+   *   * reload once and verify the requested flags survived the round trip.
    */
   function applyStageSet(ad, indices, opts) {
     var g = ad.guards || {}, w = ad.win;
@@ -763,6 +791,7 @@
     }
     var bits = w[g.stageBits];
     var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
+    if (ad.stageMap) count = Math.min(count, ad.stageMap.length);
     if (opts && opts.total && opts.total < count) count = opts.total;
     var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
     var clearedBit = (typeof g.clearedBit === 'number' && g.clearedBit) ? g.clearedBit : 2;
@@ -779,31 +808,23 @@
     });
     want.sort(function (a, b) { return a - b; });
 
-    var warnings = [];
-    var applied = [];
-    var changed = 0;
-    var blocked = null;
-
-    for (var k = 0; k < want.length; k++) {
-      var i = want[k];
-      var before = Number(bits[i]) || 0;
-      bits[i] = before | clearedBit | unlockedBit;   // cleared implies unlocked
-      if (canLoad(ad)) {
-        applied.push(i);
-        if (bits[i] !== before) changed++;
-      } else {
-        // This build cannot represent that stage as cleared. Undo and stop:
-        // every later index is at least as risky.
-        bits[i] = before;
-        blocked = i;
-        warnings.push('第 ' + (i + 1) + ' 关起无法标记通关（该模组关卡表短于关卡数）');
-        break;
-      }
-    }
-
+    if (!want.length) return { ok: true, changed: 0, applied: [], warnings: [] };
+    var previous = freshSave(ad);
+    if (!previous) return { ok: false, changed: 0, applied: [], warnings: ['无法备份当前进度'] };
+    var flags = clearedBit | unlockedBit;
+    var priorFlags = Array.prototype.slice.call(bits, 0, count);
+    want.forEach(function (i) { bits[i] |= flags; });
     var res = applySave(ad, freshSave(ad));
-    if (!res.ok) warnings.push('存档回写失败：' + res.reason);
-    return { ok: res.ok, changed: changed, applied: applied, blocked: blocked, warnings: warnings };
+    var retained = priorFlags.every(function (value, i) {
+      return (w[g.stageBits][i] & value) === (value | 0);
+    });
+    if (!res.ok || !retained || !want.every(function (i) { return (w[g.stageBits][i] & flags) === flags; })) {
+      var restored = applySave(ad, previous);
+      return { ok: false, changed: 0, applied: [], warnings: [
+        restored.ok ? '关卡回读失败，已尝试恢复原进度' : '恢复失败，请刷新页面'
+      ] };
+    }
+    return { ok: true, changed: want.length, applied: want, warnings: [] };
   }
 
   /**
@@ -823,6 +844,7 @@
     }
     var bits = w[g.stageBits];
     var count = g.stageCount && w[g.stageCount] ? w[g.stageCount] : bits.length;
+    if (ad.stageMap) count = Math.min(count, ad.stageMap.length);
     if (range.total && range.total < count) count = range.total;
     var unlockedBit = (typeof g.unlockedBit === 'number' && g.unlockedBit) ? g.unlockedBit : 1;
 
@@ -848,62 +870,6 @@
     var warnings = [];
     if (!applied.ok) warnings.push('存档回写失败：' + applied.reason);
     return { ok: applied.ok, changed: changed, clearedTo: -1, warnings: warnings };
-  }
-
-  /**
-   * Would the game accept the current state if it loaded it now?
-   *
-   * The only honest test is the game's own loader. It is called with the live
-   * save string and then immediately again with '' (the same two-call pattern
-   * GameLoad needs), and the arrays are restored from a snapshot afterwards so
-   * a failed probe leaves no trace.
-   */
-  function canLoad(ad) {
-    var str = freshSave(ad);
-    if (!str) return false;
-
-    // Snapshot every array the loader writes, so a rejected load can be undone.
-    var w = ad.win, f = ad.fields, g = ad.guards || {};
-    var keys = [];
-    ['skill', 'vit', 'str', 'dex', 'mag', 'hp', 'class', 'item', 'sub1', 'sub2', 'stage'].forEach(function (k) {
-      var name = f[k];
-      if (!name) return;
-      var v = w[name];
-      if (v && typeof v.length === 'number') keys.push([name, Array.prototype.slice.call(v)]);
-      else keys.push([name, v]);
-    });
-    // The stage bit array is what the probe is actually exercising, so it must
-    // be restorable -- a failed load may have half-written it.
-    if (g.stageBits && w[g.stageBits]) {
-      keys.push([g.stageBits, Array.prototype.slice.call(w[g.stageBits])]);
-    }
-    var levelSnap = Array.isArray(w[f.level]) ? w[f.level].slice() : w[f.level];
-    var goldSnap = w[f.gold], expSnap = w[f.exp];
-
-    var ok = true;
-    try {
-      w.GameLoad(str);
-      w.GameLoad('');
-    } catch (e) {
-      ok = false;
-    }
-
-    if (!ok) {
-      // Put everything back exactly as it was.
-      keys.forEach(function (pair) {
-        var name = pair[0], val = pair[1];
-        if (Array.isArray(val)) {
-          for (var i2 = 0; i2 < val.length; i2++) w[name][i2] = val[i2];
-        } else {
-          w[name] = val;
-        }
-      });
-      if (Array.isArray(levelSnap)) levelSnap.forEach(function (v, i2) { w[f.level][i2] = v; });
-      else w[f.level] = levelSnap;
-      w[f.gold] = goldSnap;
-      w[f.exp] = expSnap;
-    }
-    return ok;
   }
 
   // A null render buffer means the anti-cheat guard already rejected state.

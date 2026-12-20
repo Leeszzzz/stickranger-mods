@@ -45,7 +45,26 @@ function serveMods() {
           if (err || !st.isFile()) return next();
           res.setHeader('Content-Type', MIME[path.extname(target).toLowerCase()] || 'application/octet-stream');
           res.setHeader('Cache-Control', 'no-cache');
-          fs.createReadStream(target).pipe(res);
+          // Chrome requests byte ranges for the preloaded music tracks.
+          const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+          let start = 0, end = st.size - 1;
+          if (range) {
+            start = Number(range[1]);
+            if (range[2]) end = Math.min(end, Number(range[2]));
+            if (start > end) {
+              res.writeHead(416, { 'Content-Range': `bytes */${st.size}` });
+              return res.end();
+            }
+            res.statusCode = 206;
+            res.setHeader('Content-Range', `bytes ${start}-${end}/${st.size}`);
+          }
+          res.setHeader('Accept-Ranges', 'bytes');
+          res.setHeader('Content-Length', end - start + 1);
+          if (!st.size || req.method === 'HEAD') return res.end();
+          const stream = fs.createReadStream(target, { start, end });
+          res.on('close', () => stream.destroy());
+          stream.on('error', (error) => res.destroy(error));
+          stream.pipe(res);
         });
       });
     },

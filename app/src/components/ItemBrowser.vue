@@ -23,10 +23,11 @@ const props = defineProps({
 });
 const emit = defineEmits(['pick', 'clear-bag']);
 
-const PAGE = 60;
+// Small catalogs fit in one scrollable list, including Moon and Topaz.
+const PAGE = 120;
 
 const q = ref('');
-const category = ref('武器');
+const category = ref('全部');
 const subKey = ref('');
 const page = ref(0);
 
@@ -44,7 +45,7 @@ watch([subKey, q], () => { page.value = 0; });
 const filtered = computed(() => {
   const needle = q.value.trim().toLowerCase();
   return items.value.filter((it) => {
-    if (it.category !== category.value) return false;
+    if (category.value !== '全部' && it.category !== category.value) return false;
 
     if (subKey.value) {
       const [type, val] = subKey.value.split(':');
@@ -61,7 +62,7 @@ const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / P
 const shown = computed(() => filtered.value.slice(page.value * PAGE, page.value * PAGE + PAGE));
 
 const catCounts = computed(() => {
-  const m = {};
+  const m = { 全部: items.value.length };
   for (const it of items.value) m[it.category] = (m[it.category] || 0) + 1;
   return m;
 });
@@ -126,7 +127,7 @@ function subLabel(key) {
       <!-- level 1: categories -->
       <nav class="cats">
         <button
-          v-for="c in catalog.categories" :key="c"
+          v-for="c in ['全部', ...catalog.categories]" :key="c"
           class="cat" :class="{ on: category === c }"
           @click="category = c"
         >
@@ -158,7 +159,7 @@ function subLabel(key) {
 
       <!-- search + actions -->
       <div class="tools">
-        <input v-model="q" class="search" type="search" :placeholder="`在「${category}」中搜索…`" />
+        <input v-model="q" class="search" type="search" :placeholder="`${category} · 名称或 ID`" />
         <span class="total">{{ filtered.length }}</span>
       </div>
 
@@ -213,7 +214,7 @@ function subLabel(key) {
           <span v-if="selected.has(it.id)" class="tick">✓</span>
           <ItemIcon :sheet="catalog.sheet" :index="it.kind" :color="it.color" :size="34" />
           <span class="nm">{{ it.name }}</span>
-          <span class="lv">Lv{{ it.grade }}</span>
+          <span class="lv">#{{ it.id }} · Lv{{ it.grade }}</span>
         </button>
       </div>
 

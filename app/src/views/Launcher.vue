@@ -16,6 +16,7 @@ const GAME_H = 384;
 const params = new URLSearchParams(location.search);
 const modId = params.get('mod') || '';
 const mod = getMod(modId);
+const related = mod?.related && getMod(mod.related);
 
 const iframeEl = ref(null);
 const shellEl = ref(null);
@@ -136,10 +137,13 @@ onMounted(async () => {
 
   // Catalog is attached during start(); the sprite sheet measures asynchronously.
   const cat = host.getCatalog();
-  if (cat && cat.sheet && cat.sheet.ready) {
-    await cat.sheet.ready;
-  }
   catalog.value = cat;
+  // A slow sprite request must not block the inventory or the stage panel.
+  cat?.sheet?.ready?.then(() => {
+    if (host && !host.destroyed && cat === host.getCatalog()) {
+      catalog.value = { ...cat, sheet: { ...cat.sheet } };
+    }
+  });
   bagState.value = host.bagUsage();
   await refreshStageBook();
 
@@ -333,16 +337,6 @@ function onRespec() {
   return res;
 }
 
-function onUnlockStages(range) {
-  if (!host) return { ok: false, changed: 0, warnings: ['未就绪'] };
-  const res = host.unlockStages(range);
-  if (res.ok) {
-    savedAt.value = Date.now();
-    refreshStageBook();
-  }
-  return res;
-}
-
 /** Shortest-path advance: clear exactly these stages. */
 function onStageSet(indices) {
   if (!host) return { ok: false, changed: 0, applied: [], warnings: ['未就绪'] };
@@ -443,6 +437,12 @@ function onClearBag() {
           <button :class="{ on: sideTab === 'stages' }" @click="sideTab = 'stages'">关卡</button>
           <button class="side-close" title="关闭侧栏" @click="showInspector = false">✕</button>
         </div>
+        <div v-if="related && sideTab !== 'edit' && stageBook?.ok && catalog" class="edition-info">
+          本版共 {{ stageBook.total }} 个地图节点、{{ catalog.items.length }} 件物品。
+          <a :href="'launcher.html?mod=' + related.id" target="_blank" rel="noopener">
+            打开 {{ modLabel(related) }}（90 个节点，独立存档）
+          </a>
+        </div>
         <div class="side-body">
           <SaveInspector
             v-if="sideTab === 'edit'"
@@ -461,8 +461,7 @@ function onClearBag() {
           <StageUnlocker
             v-else
             :stages="stageBook"
-            @unlock="onUnlockStages"
-            @stage-set="onStageSet"
+            :apply-stages="onStageSet"
           />
         </div>
       </div>

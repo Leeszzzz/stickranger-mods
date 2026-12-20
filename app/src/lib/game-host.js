@@ -17,20 +17,9 @@
 import { modUrl, modDir } from '../mods.js';
 import { loadSave, writeSave } from './autosave.js';
 
-// Bridge sources, fetched once and cached. They must be evaluated inside the
-// game document, so they are kept as text rather than imported as modules.
-const _srcCache = new Map();
-function bridgeSource(file) {
-  if (!_srcCache.has(file)) {
-    _srcCache.set(file, fetch(new URL(`../bridge/${file}`, import.meta.url)).then((r) => {
-      if (!r.ok) throw new Error(`${file} fetch failed: ${r.status}`);
-      return r.text();
-    }));
-  }
-  return _srcCache.get(file);
-}
-
-// Inline shim injected into the game document ahead of the game's own scripts.
+// Bundle as text so eager audio requests cannot starve bridge loading.
+import bridgeCode from '../bridge/sr-bridge.js?raw';
+import itemsCode from '../bridge/sr-items.js?raw';
 
 /**
  * Stage data for one mod, from the sidecar the build writes beside its entry
@@ -80,7 +69,8 @@ export class GameHost {
 
   async start() {
     this.status('loading', '加载中…');
-    await this.loadDocument();
+    this._stageRequest = loadStageSidecar(this.mod);
+    this.iframe.src = modUrl(this.mod);
 
     if (!(await this.waitForGame())) {
       this.status('bad', '游戏未就绪');
@@ -105,36 +95,8 @@ export class GameHost {
 
   // --------------------------------------------------------------- loading
 
-  /**
-   * Load the mod into the frame.
-   *
-   * Rather than pointing the iframe at the mod's HTML, we fetch it and write it
-   * into the frame ourselves. That gives us a same-origin document we can patch
-   * *before* the game's scripts execute -- necessary for the audio shim, which
-   * must be in place before the game calls play() during init.
-   *
-   * Relative URLs still resolve against the mod folder because we add a <base>.
-   */
-  /**
-   * Load the mod into the frame.
-   *
-   * The iframe navigates to the mod's own HTML -- the path the game was written
-   * for, and the only one that runs reliably. Every build in the catalog ships
-   * its own HTML; there is no synthesised host page.
-   */
-  loadDocument() {
-    const url = modUrl(this.mod);
-    return new Promise((resolve) => {
-      const done = () => resolve();
-      // Safety net: a slow mod (60 MB of audio) should not block the UI forever.
-      const timer = setTimeout(done, 15000);
-      this.iframe.addEventListener('load', () => { clearTimeout(timer); done(); }, { once: true });
-      this.iframe.src = url;
-    });
-  }
-
-  // The game sets GameSave/GameLoad only after Init() finishes, and images load
-  // asynchronously afterwards, so poll rather than trusting `load`.
+  // Audio preloads can hold the iframe load event open after the game
+  // is ready. Wait for the script and canvas instead.
   waitForGame(timeoutMs = 15000) {
     const deadline = Date.now() + timeoutMs;
     return new Promise((resolve) => {
@@ -156,10 +118,6 @@ export class GameHost {
   async attachBridge() {
     const w = this.win;
 
-    const [bridgeCode, itemsCode] = await Promise.all([
-      bridgeSource('sr-bridge.js'),
-      bridgeSource('sr-items.js'),
-    ]);
     // eval inside the game document so the bridges land on the game's window
     w.eval(bridgeCode);
     w.eval(itemsCode);
@@ -336,7 +294,7 @@ export class GameHost {
   /** Stage book, for the unlock panel. */
   async stages() {
     if (!this.adapter) return { ok: false, stages: [], map: null, total: 0 };
-    if (this._stageData === undefined) this._stageData = await loadStageSidecar(this.mod);
+    if (this._stageData === undefined) this._stageData = await this._stageRequest;
     const book = this.bridge.readStages(this.adapter, this._stageData || undefined);
     // Remembered so applyStageSet can clamp against the true stage count.
     if (book.ok) this._stageTotal = book.total;

@@ -45,7 +45,7 @@ const base = computed(() => {
   return { x, y, w, h };
 });
 
-const DEFAULT_ZOOM = 2.2;
+const DEFAULT_ZOOM = computed(() => props.stages.length <= 12 ? 1 : 2.2);
 
 const cam = ref(null);
 
@@ -53,8 +53,8 @@ function initCam() {
   const b = base.value;
   // Zoom in on width, anchored at the left edge and vertically centred. The
   // height comes from the same scale so the map is not distorted.
-  const w = b.w / DEFAULT_ZOOM;
-  const h = b.h / DEFAULT_ZOOM;
+  const w = b.w / DEFAULT_ZOOM.value;
+  const h = b.h / DEFAULT_ZOOM.value;
   cam.value = { x: b.x, y: b.y + (b.h - h) / 2, w, h };
 }
 
